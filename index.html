@@ -120,7 +120,7 @@ const OLD = [
 const ALLX = [...EX, ...OLD];
 const LABEL = {}; EX.forEach(x=>LABEL[x.id]=x.name.replace(/^\d+ /,"")); OLD.forEach(x=>LABEL[x.id]=x.name);
 const SHORT = {"A1":"BSS","B1":"Bankpress","A2":"Klimmzug","C1":"RDL","B2":"Rudern","C2":"Schulterdrücken","D1":"Bizeps","FW":"Farmerswalk","RU":"Roll-ups","D2":"Plank","HU":"Handgelenk-Curls Palms-up","HD":"Handgelenk-Curls Palms-down"};
-const OPTS = ["Gewicht neu","Gewicht erhöhen","letzte WDH nicht sauber"];
+const OPTS = ["Gewicht nächstes Mal erhöhen","Gewicht ist neu","alle WDH sauber","letzte WDH nicht sauber"];
 
 /* ---------- Hilfen ---------- */
 const $=s=>document.querySelector(s);
@@ -183,19 +183,21 @@ function setsFromLast(x,last){
   }
   return sets;
 }
+function noteFromLast(x){const p=prevFor(x);return p?(p.ex[x.id].note||"").trim():""}
 function newDraft(){
   const last=lastEntry(), d={date:today,comment:"",ex:{}};
-  EX.forEach(x=>{d.ex[x.id]={sets:setsFromLast(x,last),note:""}});
+  EX.forEach(x=>{d.ex[x.id]={sets:setsFromLast(x,last),note:noteFromLast(x),noteTouched:false}});
   return d;
 }
 // Vorschlagswerte nach (neuem) Entschlüsseln aktualisieren, Eingaben bleiben unangetastet
 function refreshSuggestions(){
   const last=lastEntry();
   EX.forEach(x=>{
-    if(!D().ex[x.id])D().ex[x.id]={sets:setsFromLast(x,last),note:""};
+    if(!D().ex[x.id])D().ex[x.id]={sets:setsFromLast(x,last),note:noteFromLast(x),noteTouched:false};
     const e=D().ex[x.id];
     if(e.sets.every(s=>!s.touched&&!s.done))e.sets=setsFromLast(x,last);
     else e.sets.forEach((s,i)=>{if(s.touched||s.done)return;const sug=setsFromLast(x,last);const src=sug[i]||sug[sug.length-1];s.w=src.w;s.r=src.r});
+    if(!e.noteTouched)e.note=noteFromLast(x); // Kommentar-Vorschlag aus dem letzten Protokoll
   });
   save();
 }
@@ -216,7 +218,7 @@ function lastText(x){
     else if(!same)t=e.sets.map(s=>wtxt(s.w)+(s.r!=null?" × "+rtxt(s.r,u):"")).join(" / ");
     else t=wtxt(e.sets[0].w)+(reps?" · "+reps:"");
   }
-  return "Letztes Mal ("+short(l.date)+"): "+t+(e.note?" · "+e.note:"");
+  return "Letztes Mal ("+short(l.date)+"): "+t;
 }
 function pics(x){
   if(!x.pic)return "";
@@ -267,13 +269,13 @@ list.addEventListener("click",ev=>{
     $("#opts-"+ei).classList.toggle("open");
   }else if(act==="opt"){
     const inp=$("#note-"+ei);const o=b.dataset.o;
-    if(!inp.value.trim())inp.value=o;else if(!inp.value.includes(o))inp.value=inp.value.trim().replace(/[;,.]$/,"")+"; "+o;
-    D().ex[x.id].note=inp.value;save();$("#opts-"+ei).classList.remove("open");
+    inp.value=o;
+    const e=D().ex[x.id];e.note=o;e.noteTouched=true;save();$("#opts-"+ei).classList.remove("open");
   }
 });
 list.addEventListener("input",ev=>{
   const t=ev.target;
-  if(t.dataset.note!==undefined){D().ex[EX[+t.dataset.note].id].note=t.value;save();return}
+  if(t.dataset.note!==undefined){const e=D().ex[EX[+t.dataset.note].id];e.note=t.value;e.noteTouched=true;save();return}
   if(t.dataset.k){
     const s=D().ex[EX[+t.dataset.e].id].sets[+t.dataset.s];s[t.dataset.k]=parse(t.value);s.touched=true;s.done=true;t.classList.remove("sug");
     const other=t.closest(".setrow").querySelectorAll("input.sug");other.forEach(i=>i.classList.remove("sug"));save();
