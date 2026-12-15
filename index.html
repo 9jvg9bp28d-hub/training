@@ -218,7 +218,7 @@ function masseCardHTML(){
   const m=masseDraft(), l=lastMasse();
   const cols=MASSE.map(([k,lab])=>{
     const e=m[k];
-    return `<div class="mline"><div class="mname">${lab}</div><div class="fld"><button data-mact="step" data-m="${k}" data-d="-0.5">−</button><input type="text" inputmode="decimal" data-mk="${k}" class="${e.touched||e.done?"":"sug"}" value="${esc(fmt(e.v))}" placeholder="–"><span class="u">cm</span><button data-mact="step" data-m="${k}" data-d="0.5">+</button></div><button class="chk ${e.done?"on":""}" data-mact="done" data-m="${k}" aria-label="${lab} übernehmen">${CHECK}</button></div>`;
+    return `<div class="mline"><div class="mname">${lab}</div><div class="fld"><button data-mact="step" data-m="${k}" data-d="-${k==="bizeps"?0.1:0.5}">−</button><input type="text" inputmode="decimal" data-mk="${k}" class="${e.touched||e.done?"":"sug"}" value="${esc(fmt(e.v))}" placeholder="–"><span class="u">cm</span><button data-mact="step" data-m="${k}" data-d="${k==="bizeps"?0.1:0.5}">+</button></div><button class="chk ${e.done?"on":""}" data-mact="done" data-m="${k}" aria-label="${lab} übernehmen">${CHECK}</button></div>`;
   }).join("");
   const lt=MASSE.filter(([k])=>l[k]).map(([k,lab])=>`${lab} ${fmt(l[k].v)} (${short(l[k].date)})`).join(" · ");
   return `<section class="card"><div class="name">Körpermaße (vor dem Training)</div><div class="last">${lt?"Zuletzt: "+esc(lt):"Noch keine Werte bekannt"}</div><div class="sep"></div><div class="mlist">${cols}</div><div class="last" style="margin-top:8px">Optional. Graue Vorschläge werden nur übernommen, wenn du sie änderst oder abhakst.</div></section>`;
@@ -324,7 +324,7 @@ const mc=$("#masseCard");
 mc.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b||!b.dataset.mact)return;
   const e=masseDraft()[b.dataset.m];
-  if(b.dataset.mact==="step"){let v=(e.v==null?0:e.v)+parseFloat(b.dataset.d);if(v<0)v=0;e.v=Math.round(v*2)/2;e.touched=true;e.done=true}
+  if(b.dataset.mact==="step"){let v=(e.v==null?0:e.v)+parseFloat(b.dataset.d);if(v<0)v=0;e.v=(b.dataset.m==="bizeps"?Math.round(v*10)/10:Math.round(v*2)/2);e.touched=true;e.done=true}
   else if(b.dataset.mact==="done"){e.done=!e.done;if(!e.done)e.touched=false}
   save();render();
 });
