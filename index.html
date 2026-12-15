@@ -79,7 +79,7 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 <main id="list"></main>
 <div class="sess"><h2>Kommentar zur ganzen Einheit</h2><textarea id="sessComment" placeholder="z. B. Gesamteindruck, Schlaf, Beschwerden …"></textarea></div>
 <button class="reset" id="resetBtn">Eingaben von heute zurücksetzen</button>
-<button class="reset" id="keyBtn">Schlüssel verwalten</button>
+<button class="reset" id="keyBtn">Schlüssel &amp; Einstellungen</button>
 <div class="bottom"><button class="btn" id="copyBtn">Protokoll absenden</button></div>
 
 <div class="sheet" id="keySheet"><div class="panel"><h2>Schlüssel einlesen</h2><div class="meta" id="keyMsg"></div>
@@ -87,14 +87,15 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 <button class="btn2" id="scanBtn">Schlüssel per QR-Code einlesen</button>
 <div style="display:flex;gap:6px;margin-bottom:8px"><input id="keyInput" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="oder Schlüssel eintippen" style="flex:1;min-width:0;height:46px;border:1px solid #e5e5ea;border-radius:12px;padding:0 10px;font-size:15px;font-family:ui-monospace,Menlo,monospace"><button class="btn2" id="keyOk" style="width:80px;margin:0">OK</button></div>
 <button class="btn3" data-close>Ohne Schlüssel fortfahren</button>
+<label style="display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px"><span>Über Kurzbefehl senden</span><input type="checkbox" id="scToggle" style="width:24px;height:24px"></label>
+<div class="meta" style="font-size:12px;color:#8e8e93;margin:-4px 0 10px">An: „Protokoll absenden“ kopiert den Text und öffnet den Kurzbefehl „Trainingsprotokoll senden“. Aus: nur kopieren.</div>
 <button class="reset" id="keyDel" style="color:#d70015;display:none">Schlüssel von diesem Gerät entfernen</button></div></div>
 <div class="sheet" id="lastSheet"><div class="panel"><h2 id="lpTitle">Protokolle</h2><select id="lpSel" style="width:100%;height:44px;border:1px solid #e5e5ea;border-radius:12px;font-size:16px;padding:0 10px;margin-bottom:10px;background:#fff;font-family:inherit"></select><div class="meta" id="lpMeta"></div><div id="lpBody"></div><button class="btn3" data-close>Schließen</button></div></div>
-<div class="sheet" id="copySheet"><div class="panel"><h2>Protokoll für den Fitness-Coach</h2><div class="toast" id="toast"></div><div class="warn" id="warn"></div><textarea id="copyText"></textarea><button class="btn2" id="copyAgain">Nochmal kopieren</button><button class="btn2" id="hookBtn" style="display:none;background:#5856d6">An Fitness-Coach senden (Webhook)</button><button class="btn3" data-close>Schließen</button></div></div>
+<div class="sheet" id="copySheet"><div class="panel"><h2>Protokoll für den Fitness-Coach</h2><div class="toast" id="toast"></div><div class="meta" id="sendHint" style="font-size:13px;color:#3a3a3c;margin-bottom:8px"></div><button class="btn2" id="scAgain" style="display:none;background:#5856d6">Kurzbefehl erneut öffnen</button><div class="warn" id="warn"></div><textarea id="copyText"></textarea><button class="btn2" id="copyAgain">Nochmal kopieren</button><button class="btn3" data-close>Schließen</button></div></div>
 
 <script>
 /* ---------- Konfiguration ---------- */
 // Webhook ist vorbereitet, aber AUS. Keine Zugangsdaten hier eintragen, bevor das mit Michael abgestimmt ist.
-const WEBHOOK = { enabled:false, url:"" };
 const LS_KEY = "training-app-v1";
 
 /* ---------- Übungen ---------- */
@@ -353,17 +354,37 @@ $("#copyBtn").addEventListener("click",async()=>{
   $("#warn").textContent=skipped?skipped+" Übung(en) ohne Eingabe oder Haken wurden weggelassen.":"";
   store.history=store.history.filter(e=>e.date!==entry.date);store.history.push(entry);save();
   $("#copySheet").classList.add("open");
-  $("#toast").textContent=(await copyNow(text))?"✓ Protokoll ist abgesendet – in die Zwischenablage kopiert, jetzt im Chat beim Fitness-Coach einfügen":"Bitte Text markieren, manuell kopieren und im Chat beim Fitness-Coach einfügen";
-  $("#hookBtn").style.display=WEBHOOK.enabled&&WEBHOOK.url?"block":"none";
+  const copied=await copyNow(text);
+  if(shortcutOn()){
+    const url=shortcutURL(buildPayload(entry,text));
+    lastShortcutURL=url;
+    $("#sendHint").textContent="Wird über den Kurzbefehl an den Assistenten geschickt. Falls der Kurzbefehl fehlt: Text ist in der Zwischenablage, im Chat beim Fitness-Coach einfügen.";
+    $("#scAgain").style.display="block";
+    $("#toast").textContent=copied?"✓ Text in die Zwischenablage kopiert":"Bitte Text markieren und manuell kopieren";
+    openShortcut(url);
+  }else{
+    $("#sendHint").textContent="";$("#scAgain").style.display="none";
+    $("#toast").textContent=copied?"✓ Protokoll ist abgesendet – in die Zwischenablage kopiert, jetzt im Chat beim Fitness-Coach einfügen":"Bitte Text markieren, manuell kopieren und im Chat beim Fitness-Coach einfügen";
+  }
 });
+let lastShortcutURL="";
+const SC_LS="training-app-shortcut";
+const shortcutOn=()=>localStorage.getItem(SC_LS)!=="aus";
+function buildPayload(entry,text){
+  const now=new Date();
+  const uhrzeit=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const einheit={date:entry.date,uhrzeit,ex:{},comment:entry.comment||""};
+  Object.keys(entry.ex).forEach(id=>{einheit.ex[id]={sets:entry.ex[id].sets.map(s=>({w:s.w,r:s.r})),note:entry.ex[id].note||""}});
+  return {typ:"trainingsprotokoll",version:1,text,datum:entry.date,uhrzeit,einheit};
+}
+function shortcutURL(payload){
+  return "shortcuts://run-shortcut?name="+encodeURIComponent("Trainingsprotokoll senden")+"&input=text&text="+encodeURIComponent(JSON.stringify(payload));
+}
+function openShortcut(url){ if(window.__scTest){window.__scTest.push(url);return} window.location.href=url; }
+$("#scAgain").addEventListener("click",()=>{if(lastShortcutURL)openShortcut(lastShortcutURL)});
+$("#scToggle").addEventListener("change",e=>{try{localStorage.setItem(SC_LS,e.target.checked?"an":"aus")}catch(x){}});
 $("#copyAgain").addEventListener("click",async()=>{
   $("#toast").textContent=(await copyNow($("#copyText").value))?"✓ Kopiert":"Bitte manuell kopieren";
-});
-// Vorbereitet, derzeit deaktiviert (WEBHOOK.enabled=false):
-$("#hookBtn").addEventListener("click",async()=>{
-  if(!WEBHOOK.enabled||!WEBHOOK.url)return;
-  try{const r=await fetch(WEBHOOK.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:$("#copyText").value})});$("#toast").textContent=r.ok?"✓ Gesendet":"Senden fehlgeschlagen ("+r.status+")"}
-  catch(e){$("#toast").textContent="Senden fehlgeschlagen"}
 });
 
 $("#list").addEventListener("click",ev=>{const p=ev.target.closest(".pic[data-zoom]");if(!p)return;$("#zoomImg").src=p.dataset.zoom;$("#zoomTitle").textContent=p.dataset.name;$("#zoomSheet").classList.add("open")});
@@ -373,7 +394,7 @@ const keyMsg=(t,bad)=>{const m=$("#keyMsg");m.textContent=t;m.style.color=bad?"#
 function stopScan(){clearInterval(scanTimer);scanTimer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$("#qrVideo");v.style.display="none";v.srcObject=null}
 function openKeySheet(msg,bad){
   keyMsg(msg||"Die Trainingsdaten sind verschlüsselt. Scanne den QR-Code mit dem Schlüssel oder tippe ihn ein.",bad);
-  $("#keyDel").style.display=localStorage.getItem(KEY_LS)?"block":"none";$("#keySheet").classList.add("open");
+  $("#keyDel").style.display=localStorage.getItem(KEY_LS)?"block":"none";$("#scToggle").checked=shortcutOn();$("#keySheet").classList.add("open");
 }
 function loadJsQR(){return window.jsQR?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="jsQR.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 async function startScan(){
