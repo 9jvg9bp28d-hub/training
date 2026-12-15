@@ -238,9 +238,10 @@ function newDraft(){
   return d;
 }
 // Vorschlagswerte nach (neuem) Entschlüsseln aktualisieren, Eingaben bleiben unangetastet
-function refreshSuggestions(){
+function refreshSuggestions(force){
   const last=lastEntry();
   EX.forEach(x=>{
+    if(force){D().ex[x.id]={sets:setsFromLast(x,last),note:noteFromLast(x),noteTouched:false};return} // Button „Werte als Vorschlag übernehmen“: alles aus dem gewählten Protokoll
     if(!D().ex[x.id])D().ex[x.id]={sets:setsFromLast(x,last),note:noteFromLast(x),noteTouched:false};
     const e=D().ex[x.id];
     if(e.sets.every(s=>!s.touched&&!s.done))e.sets=setsFromLast(x,last);
@@ -372,7 +373,7 @@ $("#lpSel").addEventListener("change",e=>showLast(e.target.value));
 $("#lpUse").addEventListener("click",()=>{
   const d=$("#lpSel").value;if(!d)return;
   D().srcDate=null;const def=lastEntry();D().srcDate=(def&&def.date===d)?null:d;
-  refreshSuggestions();render();closeSheet($("#lastSheet"));
+  refreshSuggestions(true);render();closeSheet($("#lastSheet"));
 });
 const closeSheet=sh=>{sh.classList.remove("open");if(sh.id==="keySheet")stopScan()};
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeSheet(b.closest(".sheet"))));
