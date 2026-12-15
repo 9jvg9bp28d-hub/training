@@ -170,6 +170,8 @@ async function tryUnlock(pw){
 /* ---------- Zustand ---------- */
 let store; try{store=JSON.parse(localStorage.getItem(LS_KEY))||{}}catch(e){store={}}
 store.history=store.history||[]; // von diesem Gerät abgesendete Protokolle
+const isTestEntry=e=>/\bTEST\b/.test([e.comment||"",...Object.values(e.ex||{}).map(x=>x.note||"")].join(" "));
+store.history=store.history.filter(e=>!isTestEntry(e)); // Testsendungen nie als Protokoll führen
 const save=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(store))}catch(e){}};
 const today=iso(new Date());
 function allHistory(){
@@ -420,7 +422,7 @@ $("#copyBtn").addEventListener("click",async()=>{
   const text=buildText(entry);
   $("#copyText").value=text;
   $("#warn").textContent=skipped?skipped+" Übung(en) ohne Eingabe oder Haken wurden weggelassen.":"";
-  store.history=store.history.filter(e=>e.date!==entry.date);store.history.push(entry);save();
+  if(!isTestEntry(entry)){store.history=store.history.filter(e=>e.date!==entry.date);store.history.push(entry)}save();
   $("#copySheet").classList.add("open");
   const copied=await copyNow(text);
   if(shortcutOn()){
