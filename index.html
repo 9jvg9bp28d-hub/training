@@ -98,7 +98,7 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 <label style="display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px"><span>Über Kurzbefehl senden</span><input type="checkbox" id="scToggle" style="width:24px;height:24px"></label>
 <div class="meta" style="font-size:12px;color:#8e8e93;margin:-4px 0 10px">An: „Protokoll absenden“ kopiert den Text und öffnet den Kurzbefehl „Trainingsprotokoll senden“. Aus: nur kopieren.</div>
 <button class="reset" id="keyDel" style="color:#d70015;display:none">Schlüssel von diesem Gerät entfernen</button></div></div>
-<div class="sheet" id="lastSheet"><div class="panel"><h2 id="lpTitle">Protokolle</h2><select id="lpSel" style="width:100%;height:44px;border:1px solid #e5e5ea;border-radius:12px;font-size:16px;padding:0 10px;margin-bottom:10px;background:#fff;font-family:inherit"></select><div class="meta" id="lpMeta"></div><div id="lpBody"></div><button class="btn3" data-close>Schließen</button></div></div>
+<div class="sheet" id="lastSheet"><div class="panel"><h2 id="lpTitle">Protokolle</h2><select id="lpSel" style="width:100%;height:44px;border:1px solid #e5e5ea;border-radius:12px;font-size:16px;padding:0 10px;margin-bottom:10px;background:#fff;font-family:inherit"></select><div class="meta" id="lpMeta"></div><div id="lpBody"></div><button class="btn3" id="lpUse" style="margin-bottom:8px">Werte als Vorschlag übernehmen</button><button class="btn3" data-close>Schließen</button></div></div>
 <div class="sheet" id="copySheet"><div class="panel"><h2>Protokoll für den Fitness-Coach</h2><div class="toast" id="toast"></div><div class="meta" id="sendHint" style="font-size:13px;color:#3a3a3c;margin-bottom:8px"></div><button class="btn2" id="scAgain" style="display:none;background:#5856d6">Kurzbefehl erneut öffnen</button><div class="warn" id="warn"></div><textarea id="copyText"></textarea><button class="btn2" id="copyAgain">Nochmal kopieren</button><button class="btn3" data-close>Schließen</button></div></div>
 
 <script>
@@ -178,7 +178,7 @@ function allHistory(){
 }
 const draftDate=()=>store.draft?store.draft.date:today;
 // Neueste Einheit VOR heute; eine Einheit von heute zählt nur, wenn sie aus den verschlüsselten Daten stammt (nicht die heute in der App abgesendete)
-function lastEntry(){const h=allHistory().filter(e=>e.date<draftDate()||(e.date===draftDate()&&e._src==="enc"));return h[h.length-1]||null}
+function lastEntry(){if(store.draft&&store.draft.srcDate){const sel=allHistory().find(e=>e.date===store.draft.srcDate);if(sel)return sel}const h=allHistory().filter(e=>e.date<draftDate()||(e.date===draftDate()&&e._src==="enc"));return h[h.length-1]||null}
 function emptySets(){return [{w:null,r:null,done:false,touched:false},{w:null,r:null,done:false,touched:false}]}
 function prevFor(x){
   const last=lastEntry();const h=allHistory().filter(e=>last&&e.date<=last.date&&e.ex[x.id]);
@@ -362,11 +362,16 @@ function showLast(date){
 }
 $("#lastBtn").addEventListener("click",()=>{
   const h=allHistory().slice().reverse(); // alle Einheiten, inkl. heute abgesendeter
-  if(!h.length){$("#lpMeta").textContent="Noch keine Protokolle vorhanden. Mit dem Schlüssel erscheinen hier alle bisherigen Einheiten.";$("#lpBody").innerHTML="";$("#lpSel").style.display="none"}
-  else{$("#lpSel").style.display="block";$("#lpSel").innerHTML=h.map(e=>`<option value="${e.date}">${esc(deDate(e.date))}</option>`).join("");showLast(h[0].date)}
+  if(!h.length){$("#lpMeta").textContent="Noch keine Protokolle vorhanden. Mit dem Schlüssel erscheinen hier alle bisherigen Einheiten.";$("#lpBody").innerHTML="";$("#lpSel").style.display="none";$("#lpUse").style.display="none"}
+  else{$("#lpSel").style.display="block";$("#lpUse").style.display="block";$("#lpSel").innerHTML=h.map(e=>`<option value="${e.date}">${esc(deDate(e.date))}</option>`).join("");showLast(h[0].date)}
   $("#lastSheet").classList.add("open");
 });
 $("#lpSel").addEventListener("change",e=>showLast(e.target.value));
+$("#lpUse").addEventListener("click",()=>{
+  const d=$("#lpSel").value;if(!d)return;
+  D().srcDate=null;const def=lastEntry();D().srcDate=(def&&def.date===d)?null:d;
+  refreshSuggestions();render();closeSheet($("#lastSheet"));
+});
 const closeSheet=sh=>{sh.classList.remove("open");if(sh.id==="keySheet")stopScan()};
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeSheet(b.closest(".sheet"))));
 document.querySelectorAll(".sheet").forEach(sh=>sh.addEventListener("click",e=>{if(e.target===sh)closeSheet(sh)}));
