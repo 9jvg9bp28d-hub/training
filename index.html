@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Krafttraining">
+<meta name="theme-color" content="#f2f2f7">
+<title>Krafttraining</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;background:#f2f2f7;color:#000;padding:0 14px calc(120px + env(safe-area-inset-bottom));}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 2px 12px}
+h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
+.sub{font-size:14px;color:#8e8e93;margin-top:2px}
+.pill{background:#e3effc;color:#0a66d6;border:1px solid #c9ddf6;border-radius:30px;padding:10px 14px;font-size:14px;font-weight:600;white-space:nowrap;font-family:inherit}
+.card{background:#fff;border-radius:20px;padding:14px 14px 12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.name{font-size:18px;font-weight:700;line-height:1.2}
+.last{font-size:13px;color:#8e8e93;margin-top:5px}
+.pics{display:flex;align-items:center;gap:4px;flex:none}
+.pic{width:98px;height:80px;border:1px solid #e5e5ea;border-radius:12px;position:relative;background:#fff;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;background:#fff}
+.pic .n{background:rgba(255,255,255,.85);border-radius:6px;padding:0 3px;line-height:14px}
+.pic .n{position:absolute;left:5px;top:2px;font-size:11px;font-weight:600}
+.pic.ph{background:#f7f7fa;display:flex;align-items:center;justify-content:center;color:#c7c7cc;font-size:10px;text-align:center;line-height:1.1}
+.pic.ph svg{width:30px;height:30px}
+.arr{font-size:16px;color:#1c1c1e}
+.sep{height:1px;background:#e5e5ea;margin:10px 0 8px}
+.setrow{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.sl{width:42px;font-size:12px;color:#8e8e93;flex:none;white-space:nowrap}
+.fld{display:flex;align-items:center;border:1px solid #e5e5ea;border-radius:12px;height:44px;flex:1;min-width:0;overflow:hidden}
+.fld button{width:30px;height:100%;border:0;background:#f7f7fa;font-size:20px;color:#1c1c1e;font-family:inherit;flex:none}
+.fld button:active{background:#e5e5ea}
+.fld input{flex:1;min-width:0;width:100%;border:0;text-align:center;font-size:17px;font-weight:500;font-family:inherit;background:#fff;color:#000;padding:0;height:100%;-webkit-appearance:none;border-radius:0}
+.fld input.sug{color:#aeaeb2}
+.fld .u{font-size:12px;color:#8e8e93;padding-right:6px;flex:none}
+.bwtag{flex:1;text-align:center;font-size:15px;color:#8e8e93;border:1px dashed #d1d1d6;border-radius:12px;height:44px;line-height:42px}
+.chk{width:38px;height:38px;border-radius:50%;border:3px solid #c7c7cc;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;padding:0}
+.chk svg{width:22px;height:22px;opacity:0}
+.chk.on{background:#34c759;border-color:#34c759}
+.chk.on svg{opacity:1}
+.addset{background:none;border:0;color:#0a66d6;font-size:13px;font-family:inherit;padding:2px 0}
+.cm{display:flex;gap:6px;align-items:center;margin-top:4px}
+.cm input{flex:1;min-width:0;border:1px solid #e5e5ea;border-radius:12px;height:40px;padding:0 10px;font-size:15px;font-family:inherit}
+.cm button{width:40px;height:40px;border:1px solid #e5e5ea;border-radius:12px;background:#f7f7fa;font-size:16px;color:#1c1c1e;font-family:inherit}
+.opts{display:none;flex-wrap:wrap;gap:6px;margin-top:6px}
+.opts.open{display:flex}
+.opts button{border:1px solid #c9ddf6;background:#e3effc;color:#0a66d6;border-radius:16px;padding:6px 10px;font-size:13px;font-family:inherit}
+.sess{background:#fff;border-radius:20px;padding:14px;margin-bottom:12px}
+.sess h2{font-size:16px;margin-bottom:8px}
+.sess textarea{width:100%;border:1px solid #e5e5ea;border-radius:12px;padding:10px;font-size:15px;font-family:inherit;min-height:84px;resize:vertical}
+.reset{display:block;margin:6px auto 0;background:none;border:0;color:#8e8e93;font-size:13px;font-family:inherit;padding:8px}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:26px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(242,242,247,0),#f2f2f7 40%)}
+.btn{display:block;width:100%;background:#34c759;color:#fff;border:0;border-radius:18px;height:56px;font-size:19px;font-weight:700;font-family:inherit}
+.btn:active{filter:brightness(.92)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;z-index:10}
+.sheet.open{display:flex}
+.panel{background:#f2f2f7;border-radius:22px 22px 0 0;width:100%;max-height:88vh;overflow:auto;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
+.panel h2{font-size:20px;margin-bottom:4px}
+.panel .meta{color:#8e8e93;font-size:13px;margin-bottom:10px}
+.lp-row{background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:6px;font-size:14px}
+.lp-row b{display:block;margin-bottom:2px}
+.lp-row i{color:#8e8e93;font-style:normal}
+.panel textarea{width:100%;height:260px;border:1px solid #e5e5ea;border-radius:12px;padding:10px;font-size:14px;font-family:ui-monospace,Menlo,monospace;margin-bottom:10px}
+.btn2{display:block;width:100%;background:#0a66d6;color:#fff;border:0;border-radius:14px;height:48px;font-size:16px;font-weight:600;font-family:inherit;margin-bottom:8px}
+.btn3{display:block;width:100%;background:#e5e5ea;color:#000;border:0;border-radius:14px;height:46px;font-size:16px;font-family:inherit}
+.toast{font-size:14px;color:#248a3d;min-height:20px;margin-bottom:8px;text-align:center;font-weight:600}
+.warn{font-size:13px;color:#b25000;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Krafttraining</h1><div class="sub" id="sub"></div></div>
+  <button class="pill" id="lastBtn">🕘 Letztes Protokoll</button>
+</header>
+<main id="list"></main>
+<div class="sess"><h2>Kommentar zur ganzen Einheit</h2><textarea id="sessComment" placeholder="z. B. Gesamteindruck, Schlaf, Beschwerden …"></textarea></div>
+<button class="reset" id="resetBtn">Eingaben von heute zurücksetzen</button>
+<button class="reset" id="keyBtn">Schlüssel verwalten</button>
+<div class="bottom"><button class="btn" id="copyBtn">Protokoll absenden</button></div>
+
+<div class="sheet" id="keySheet"><div class="panel"><h2>Schlüssel einlesen</h2><div class="meta" id="keyMsg"></div>
+<video id="qrVideo" playsinline muted style="display:none;width:100%;max-height:48vh;object-fit:cover;border-radius:14px;background:#000;margin-bottom:10px"></video><canvas id="qrCanvas" style="display:none"></canvas>
+<button class="btn2" id="scanBtn">Schlüssel per QR-Code einlesen</button>
+<div style="display:flex;gap:6px;margin-bottom:8px"><input id="keyInput" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="oder Schlüssel eintippen" style="flex:1;min-width:0;height:46px;border:1px solid #e5e5ea;border-radius:12px;padding:0 10px;font-size:15px;font-family:ui-monospace,Menlo,monospace"><button class="btn2" id="keyOk" style="width:80px;margin:0">OK</button></div>
+<button class="btn3" data-close>Ohne Schlüssel fortfahren</button>
+<button class="reset" id="keyDel" style="color:#d70015;display:none">Schlüssel von diesem Gerät entfernen</button></div></div>
+<div class="sheet" id="lastSheet"><div class="panel"><h2 id="lpTitle">Protokolle</h2><select id="lpSel" style="width:100%;height:44px;border:1px solid #e5e5ea;border-radius:12px;font-size:16px;padding:0 10px;margin-bottom:10px;background:#fff;font-family:inherit"></select><div class="meta" id="lpMeta"></div><div id="lpBody"></div><button class="btn3" data-close>Schließen</button></div></div>
+<div class="sheet" id="copySheet"><div class="panel"><h2>Protokoll für den Fitness-Coach</h2><div class="toast" id="toast"></div><div class="warn" id="warn"></div><textarea id="copyText"></textarea><button class="btn2" id="copyAgain">Nochmal kopieren</button><button class="btn2" id="hookBtn" style="display:none;background:#5856d6">An Fitness-Coach senden (Webhook)</button><button class="btn3" data-close>Schließen</button></div></div>
+
+<script>
+/* ---------- Konfiguration ---------- */
+// Webhook ist vorbereitet, aber AUS. Keine Zugangsdaten hier eintragen, bevor das mit Michael abgestimmt ist.
+const WEBHOOK = { enabled:false, url:"" };
+const LS_KEY = "training-app-v1";
+
+/* ---------- Übungen ---------- */
+// bw: Körpergewicht, time: Sekunden statt Wiederholungen, suffix: Zusatz im Text
+// Aktueller Trainingsplan (Michaels Reihenfolge, Stand 15.12.2026)
+const EX = [
+ {id:"A1",name:"1 BSS",pic:"a1"},
+ {id:"B1",name:"2 Bankdrücken",pic:"b1"},
+ {id:"A2",name:"3 Klimmzüge",pic:"a2",bw:true},
+ {id:"C1",name:"4 RDL",pic:"c1"},
+ {id:"B2",name:"5 Rudern",pic:"b2"},
+ {id:"C2",name:"6 Schulterdrücken",pic:"c2"},
+ {id:"D1",name:"7 Bizeps-Curls",pic:"d1"},
+ {id:"FW",name:"8 Farmers Walk",pic:"fw",time:true},
+ {id:"RU",name:"9 Roll-ups",pic:"ru",weightOnly:true}
+];
+// Frühere Übungen: nur noch in älteren Protokollen (Blätter-Ansicht)
+const OLD = [
+ {id:"D2",name:"Seitliche Plank",time:true,noWeight:true,suffix:" je Seite"},
+ {id:"HU",name:"Handgelenk-Curls Palms-up"},
+ {id:"HD",name:"Handgelenk-Curls Palms-down"}
+];
+const ALLX = [...EX, ...OLD];
+const LABEL = {}; EX.forEach(x=>LABEL[x.id]=x.name.replace(/^\d+ /,"")); OLD.forEach(x=>LABEL[x.id]=x.name);
+const SHORT = {"A1":"BSS","B1":"Bankpress","A2":"Klimmzug","C1":"RDL","B2":"Rudern","C2":"Schulterdrücken","D1":"Bizeps","FW":"Farmerswalk","RU":"Roll-ups","D2":"Plank","HU":"Handgelenk-Curls Palms-up","HD":"Handgelenk-Curls Palms-down"};
+const OPTS = ["Gewicht neu","Gewicht erhöhen","letzte WDH nicht sauber"];
+
+/* ---------- Hilfen ---------- */
+const $=s=>document.querySelector(s);
+const WT=["So","Mo","Di","Mi","Do","Fr","Sa"];
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const deDate=s=>{const d=new Date(s+"T12:00:00");return WT[d.getDay()]+" "+String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear()};
+const short=s=>s.slice(8,10)+"."+s.slice(5,7)+".";
+const fmt=n=>n==null||n===""?"":String(n).replace(".",",");
+const parse=t=>{t=String(t).trim().replace(",",".");if(t==="")return null;const n=parseFloat(t);return isNaN(n)?null:n};
+const wtxt=w=>w==null?"ohne Gewicht":fmt(w)+" kg";
+const rtxt=(r,u)=>r==null?"–":fmt(r)+(u||"");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CHECK='<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-8.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PH='<svg viewBox="0 0 40 40" fill="none" stroke="#c7c7cc" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="20" x2="28" y2="20"/><rect x="7" y="13" width="5" height="14" rx="1.5"/><rect x="28" y="13" width="5" height="14" rx="1.5"/></svg>';
+
+/* ---------- Verschlüsselte Trainingsdaten ---------- */
+const KEY_LS="training-app-key", ENC_LS="training-app-enc";
+let decrypted=[]; // entschlüsselte Einheiten (nur im Speicher)
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function decryptData(enc,pw){
+  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(enc.salt),iterations:enc.iter,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(enc.iv)},key,b64(enc.ct));
+  return JSON.parse(new TextDecoder().decode(pt)).sessions||[];
+}
+async function loadEnc(){
+  try{const r=await fetch("data.enc.json",{cache:"no-store"});if(!r.ok)throw 0;const t=await r.text();const j=JSON.parse(t);try{localStorage.setItem(ENC_LS,t)}catch(e){}return j}
+  catch(e){try{const t=localStorage.getItem(ENC_LS);return t?JSON.parse(t):null}catch(e2){return null}}
+}
+// Ergebnis: "ok" | "wrong" | "nodata" | "nocrypto"
+async function tryUnlock(pw){
+  if(!window.crypto||!crypto.subtle)return "nocrypto";
+  const enc=await loadEnc();if(!enc)return "nodata";
+  try{decrypted=await decryptData(enc,pw);return "ok"}catch(e){decrypted=[];return "wrong"}
+}
+
+/* ---------- Zustand ---------- */
+let store; try{store=JSON.parse(localStorage.getItem(LS_KEY))||{}}catch(e){store={}}
+store.history=store.history||[]; // von diesem Gerät abgesendete Protokolle
+const save=()=>{try{localStorage.setItem(LS_KEY,JSON.stringify(store))}catch(e){}};
+const today=iso(new Date());
+function allHistory(){
+  const m={};decrypted.forEach(e=>m[e.date]={...e,_src:"enc"});store.history.forEach(e=>m[e.date]={...e,_src:"local"});
+  return Object.values(m).sort((a,b)=>a.date<b.date?-1:1);
+}
+const draftDate=()=>store.draft?store.draft.date:today;
+// Neueste Einheit VOR heute; eine Einheit von heute zählt nur, wenn sie aus den verschlüsselten Daten stammt (nicht die heute in der App abgesendete)
+function lastEntry(){const h=allHistory().filter(e=>e.date<draftDate()||(e.date===draftDate()&&e._src==="enc"));return h[h.length-1]||null}
+function emptySets(){return [{w:null,r:null,done:false,touched:false},{w:null,r:null,done:false,touched:false}]}
+function prevFor(x){
+  const last=lastEntry();const h=allHistory().filter(e=>last&&e.date<=last.date&&e.ex[x.id]);
+  return h.length?h[h.length-1]:null;
+}
+function setsFromLast(x,last){
+  const l=last&&last.ex[x.id];
+  let sets=(l&&l.sets.length?l.sets:[{w:null,r:null},{w:null,r:null}]).map(s=>({w:s.w,r:s.r,done:false,touched:false}));
+  if(x.weightOnly)sets=sets.slice(0,1);
+  if(x.time&&sets.every(s=>s.r==null)){ // Dauer nicht notiert: letzte bekannte Dauer übernehmen
+    const p=prevFor(x);if(p){const ps=p.ex[x.id].sets;sets=sets.map((s,i)=>({...s,r:(ps[i]||ps[ps.length-1]).r}))}
+  }
+  return sets;
+}
+function newDraft(){
+  const last=lastEntry(), d={date:today,comment:"",ex:{}};
+  EX.forEach(x=>{d.ex[x.id]={sets:setsFromLast(x,last),note:""}});
+  return d;
+}
+// Vorschlagswerte nach (neuem) Entschlüsseln aktualisieren, Eingaben bleiben unangetastet
+function refreshSuggestions(){
+  const last=lastEntry();
+  EX.forEach(x=>{
+    if(!D().ex[x.id])D().ex[x.id]={sets:setsFromLast(x,last),note:""};
+    const e=D().ex[x.id];
+    if(e.sets.every(s=>!s.touched&&!s.done))e.sets=setsFromLast(x,last);
+    else e.sets.forEach((s,i)=>{if(s.touched||s.done)return;const sug=setsFromLast(x,last);const src=sug[i]||sug[sug.length-1];s.w=src.w;s.r=src.r});
+  });
+  save();
+}
+const D=()=>store.draft;
+
+/* ---------- Anzeige ---------- */
+function lastText(x){
+  const l=lastEntry();const e=l&&l.ex[x.id];if(!e)return "Letztes Mal: –";
+  let t;
+  if(x.weightOnly)t=wtxt(e.sets[0].w);
+  else{
+    const u=x.time?" s":"";const same=e.sets.every(s=>s.w===e.sets[0].w);
+    const noreps=e.sets.every(s=>s.r==null);
+    let reps=noreps?"":e.sets.map(s=>rtxt(s.r,u)).join("/");
+    if(x.time&&noreps){const p=prevFor(x);if(p&&p.ex[x.id].sets.some(s=>s.r!=null))reps="("+p.ex[x.id].sets.map(s=>rtxt(s.r," s")).join("/")+" am "+short(p.date)+")"}
+    if(x.bw)t="KG"+(reps?" · "+reps:"");
+    else if(x.noWeight)t=reps+(x.suffix||"");
+    else if(!same)t=e.sets.map(s=>wtxt(s.w)+(s.r!=null?" × "+rtxt(s.r,u):"")).join(" / ");
+    else t=wtxt(e.sets[0].w)+(reps?" · "+reps:"");
+  }
+  return "Letztes Mal ("+short(l.date)+"): "+t+(e.note?" · "+e.note:"");
+}
+function pics(x){
+  if(!x.pic)return "";
+  return [1,2].map(i=>`<div class="pic" data-zoom="img/${x.pic}_${i}.jpg" data-name="${esc(x.name)} · Position ${i}"><span class="n">${i}</span><img src="img/${x.pic}_${i}.jpg" alt="${esc(x.name)}, Position ${i}" loading="lazy"></div>`).join('<div class="arr">→</div>');
+}
+function fieldHTML(kind,ei,si,val,sug,unit){
+  return `<div class="fld"><button data-act="step" data-k="${kind}" data-e="${ei}" data-s="${si}" data-d="-0.5">−</button><input type="text" inputmode="decimal" class="${sug?"sug":""}" data-k="${kind}" data-e="${ei}" data-s="${si}" value="${esc(fmt(val))}"><span class="u">${unit}</span><button data-act="step" data-k="${kind}" data-e="${ei}" data-s="${si}" data-d="0.5">+</button></div>`;
+}
+function setRow(x,ei,si){
+  const s=D().ex[x.id].sets[si];
+  const w=(x.bw||x.noWeight)?`<div class="bwtag">${x.bw?"Körpergewicht":"ohne Gewicht"}</div>`:fieldHTML("w",ei,si,s.w,!s.touched,"kg");
+  const r=x.weightOnly?"":fieldHTML("r",ei,si,s.r,!s.touched,x.time?"s":"Wdh.");
+  return `<div class="setrow" id="sr-${ei}-${si}"><div class="sl">${x.weightOnly?"Gewicht":"Satz "+(si+1)}</div>${w}${r}<button class="chk ${s.done?"on":""}" data-act="done" data-e="${ei}" data-s="${si}" aria-label="Satz abhaken">${CHECK}</button></div>`;
+}
+function card(x,ei){
+  const e=D().ex[x.id];
+  return `<section class="card" id="ex-${ei}"><div class="top"><div><div class="name">${esc(x.name)}</div><div class="last">${esc(lastText(x))}</div></div><div class="pics">${pics(x)}</div></div><div class="sep"></div>
+  <div id="sets-${ei}">${e.sets.map((_,si)=>setRow(x,ei,si)).join("")}</div>
+  ${x.weightOnly?"":`<button class="addset" data-act="add" data-e="${ei}">+ Satz hinzufügen</button>`}
+  <div class="cm"><input type="text" id="note-${ei}" data-note="${ei}" placeholder="Kommentar zur Übung" value="${esc(e.note)}"><button data-act="opts" data-e="${ei}" aria-label="Auswahl">▾</button></div>
+  <div class="opts" id="opts-${ei}">${OPTS.map(o=>`<button data-act="opt" data-e="${ei}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div></section>`;
+}
+function render(){
+  $("#sub").textContent=deDate(D().date)+" · Vorschlag von "+(lastEntry()?short(lastEntry().date):"–");
+  $("#list").innerHTML=EX.map(card).join("");
+  $("#sessComment").value=D().comment;
+}
+function refreshSet(ei,si){
+  const x=EX[ei];const row=$("#sr-"+ei+"-"+si);const tmp=document.createElement("div");tmp.innerHTML=setRow(x,ei,si);row.replaceWith(tmp.firstElementChild);
+}
+
+/* ---------- Ereignisse ---------- */
+const list=$("#list");
+list.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  const act=b.dataset.act, ei=+b.dataset.e, x=EX[ei];
+  if(act==="step"){
+    const s=D().ex[x.id].sets[+b.dataset.s];const k=b.dataset.k;
+    let v=(s[k]==null?0:s[k])+parseFloat(b.dataset.d);if(v<0)v=0;s[k]=Math.round(v*2)/2;
+    s.touched=true;s.done=true;save();refreshSet(ei,+b.dataset.s);
+  }else if(act==="done"){
+    const s=D().ex[x.id].sets[+b.dataset.s];s.done=!s.done;if(s.done)s.touched=true;save();refreshSet(ei,+b.dataset.s);
+  }else if(act==="add"){
+    const sets=D().ex[x.id].sets;const l=sets[sets.length-1]||{w:null,r:null};
+    sets.push({w:l.w,r:l.r,done:false,touched:false});save();
+    const si=sets.length-1;const tmp=document.createElement("div");tmp.innerHTML=setRow(x,ei,si);$("#sets-"+ei).appendChild(tmp.firstElementChild);
+  }else if(act==="opts"){
+    $("#opts-"+ei).classList.toggle("open");
+  }else if(act==="opt"){
+    const inp=$("#note-"+ei);const o=b.dataset.o;
+    if(!inp.value.trim())inp.value=o;else if(!inp.value.includes(o))inp.value=inp.value.trim().replace(/[;,.]$/,"")+"; "+o;
+    D().ex[x.id].note=inp.value;save();$("#opts-"+ei).classList.remove("open");
+  }
+});
+list.addEventListener("input",ev=>{
+  const t=ev.target;
+  if(t.dataset.note!==undefined){D().ex[EX[+t.dataset.note].id].note=t.value;save();return}
+  if(t.dataset.k){
+    const s=D().ex[EX[+t.dataset.e].id].sets[+t.dataset.s];s[t.dataset.k]=parse(t.value);s.touched=true;s.done=true;t.classList.remove("sug");
+    const other=t.closest(".setrow").querySelectorAll("input.sug");other.forEach(i=>i.classList.remove("sug"));save();
+  }
+});
+$("#sessComment").addEventListener("input",e=>{D().comment=e.target.value;save()});
+$("#resetBtn").addEventListener("click",()=>{if(confirm("Alle Eingaben von heute zurücksetzen?")){store.draft=newDraft();save();render()}});
+
+/* ---------- Letztes Protokoll ---------- */
+function valuesText(x,e){
+  if(x.weightOnly)return wtxt(e.sets[0].w);
+  const u=x.time?" s":"";const same=e.sets.every(s=>s.w===e.sets[0].w);
+  const reps=e.sets.map(s=>rtxt(s.r,u)).join(" / ");
+  if(x.bw)return "KG · "+reps;if(x.noWeight)return reps+(x.suffix||"");
+  return same?wtxt(e.sets[0].w)+" · "+reps:e.sets.map(s=>wtxt(s.w)+" × "+rtxt(s.r,u)).join(" / ");
+}
+function showLast(date){
+  const l=allHistory().find(e=>e.date===date);if(!l)return;
+  $("#lpMeta").textContent=deDate(l.date)+" (morgens)";
+  const plan=EX.map(x=>x.id);const ids=Object.keys(l.ex).sort((a,b)=>{const ia=plan.indexOf(a),ib=plan.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
+  $("#lpBody").innerHTML=ids.map(id=>{const x=ALLX.find(y=>y.id===id)||{id};const e=l.ex[id];return `<div class="lp-row"><b>${esc(LABEL[id]||id)}</b>${esc(valuesText(x,e))}${e.note?`<br><i>${esc(e.note)}</i>`:""}</div>`}).join("")+(l.comment?`<div class="lp-row"><b>Gesamt</b>${esc(l.comment)}</div>`:"");
+}
+$("#lastBtn").addEventListener("click",()=>{
+  const h=allHistory().slice().reverse(); // alle Einheiten, inkl. heute abgesendeter
+  if(!h.length){$("#lpMeta").textContent="Noch keine Protokolle vorhanden. Mit dem Schlüssel erscheinen hier alle bisherigen Einheiten.";$("#lpBody").innerHTML="";$("#lpSel").style.display="none"}
+  else{$("#lpSel").style.display="block";$("#lpSel").innerHTML=h.map(e=>`<option value="${e.date}">${esc(deDate(e.date))}</option>`).join("");showLast(h[0].date)}
+  $("#lastSheet").classList.add("open");
+});
+$("#lpSel").addEventListener("change",e=>showLast(e.target.value));
+const closeSheet=sh=>{sh.classList.remove("open");if(sh.id==="keySheet")stopScan()};
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeSheet(b.closest(".sheet"))));
+document.querySelectorAll(".sheet").forEach(sh=>sh.addEventListener("click",e=>{if(e.target===sh)closeSheet(sh)}));
+
+/* ---------- Kopiertext ---------- */
+function entryFromDraft(){
+  const out={date:D().date,ex:{},comment:D().comment.trim()};let skipped=0;
+  EX.forEach(x=>{
+    const e=D().ex[x.id];const sets=e.sets.filter(s=>s.done||s.touched).map(s=>({w:s.w,r:s.r}));
+    if(sets.length)out.ex[x.id]={sets,note:e.note.trim()};else skipped++;
+  });
+  return {entry:out,skipped};
+}
+function protoLine(id,e){
+  const x=ALLX.find(y=>y.id===id)||{id};
+  const name=SHORT[id]||LABEL[id]||id;
+  const ws=e.sets.map(s=>s.w);const sameW=ws.every(w=>w===ws[0]);
+  let body;
+  if(x.weightOnly)body=ws[0]==null?"":fmt(ws[0])+"kg";
+  else if(x.bw)body=e.sets.map(s=>rtxt(s.r)).join("/");
+  else{
+    const reps=e.sets.some(s=>s.r!=null)?e.sets.map(s=>rtxt(s.r,x.time?" s":"")).join("/"):"";
+    const wt=ws[0]==null?"":(x.noWeight?"":fmt(ws[0])+(reps?"":"kg"));
+    body=[reps,wt].filter(Boolean).join(", ");
+    if(!sameW&&!x.noWeight)body=e.sets.map(s=>(s.r!=null?rtxt(s.r):"–")+" ("+fmt(s.w)+" kg)").join("/");
+  }
+  return name+(body?" "+body:"")+(e.note?" -> "+e.note:"");
+}
+function buildText(entry){
+  const lines=["✅ Trainingsprotokoll:"];
+  const order=[...EX.map(x=>x.id),...Object.keys(entry.ex).filter(id=>!EX.some(x=>x.id===id))];
+  order.forEach(id=>{if(entry.ex[id])lines.push(protoLine(id,entry.ex[id]))});
+  if(entry.comment){lines.push("",entry.comment)}
+  return lines.join("\n");
+}
+async function copyNow(text){
+  try{await navigator.clipboard.writeText(text);return true}catch(e){}
+  const ta=$("#copyText");ta.focus();ta.select();ta.setSelectionRange(0,99999);
+  try{return document.execCommand("copy")}catch(e){return false}
+}
+$("#copyBtn").addEventListener("click",async()=>{
+  const {entry,skipped}=entryFromDraft();
+  if(!Object.keys(entry.ex).length){alert("Noch keine Sätze eingetragen oder abgehakt.");return}
+  const text=buildText(entry);
+  $("#copyText").value=text;
+  $("#warn").textContent=skipped?skipped+" Übung(en) ohne Eingabe oder Haken wurden weggelassen.":"";
+  store.history=store.history.filter(e=>e.date!==entry.date);store.history.push(entry);save();
+  $("#copySheet").classList.add("open");
+  $("#toast").textContent=(await copyNow(text))?"✓ Protokoll ist abgesendet – in die Zwischenablage kopiert, jetzt im Chat beim Fitness-Coach einfügen":"Bitte Text markieren, manuell kopieren und im Chat beim Fitness-Coach einfügen";
+  $("#hookBtn").style.display=WEBHOOK.enabled&&WEBHOOK.url?"block":"none";
+});
+$("#copyAgain").addEventListener("click",async()=>{
+  $("#toast").textContent=(await copyNow($("#copyText").value))?"✓ Kopiert":"Bitte manuell kopieren";
+});
+// Vorbereitet, derzeit deaktiviert (WEBHOOK.enabled=false):
+$("#hookBtn").addEventListener("click",async()=>{
+  if(!WEBHOOK.enabled||!WEBHOOK.url)return;
+  try{const r=await fetch(WEBHOOK.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:$("#copyText").value})});$("#toast").textContent=r.ok?"✓ Gesendet":"Senden fehlgeschlagen ("+r.status+")"}
+  catch(e){$("#toast").textContent="Senden fehlgeschlagen"}
+});
+
+$("#list").addEventListener("click",ev=>{const p=ev.target.closest(".pic[data-zoom]");if(!p)return;$("#zoomImg").src=p.dataset.zoom;$("#zoomTitle").textContent=p.dataset.name;$("#zoomSheet").classList.add("open")});
+/* ---------- Schlüssel: QR-Scanner, manuelle Eingabe ---------- */
+let stream=null,scanTimer=null;
+const keyMsg=(t,bad)=>{const m=$("#keyMsg");m.textContent=t;m.style.color=bad?"#d70015":""};
+function stopScan(){clearInterval(scanTimer);scanTimer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$("#qrVideo");v.style.display="none";v.srcObject=null}
+function openKeySheet(msg,bad){
+  keyMsg(msg||"Die Trainingsdaten sind verschlüsselt. Scanne den QR-Code mit dem Schlüssel oder tippe ihn ein.",bad);
+  $("#keyDel").style.display=localStorage.getItem(KEY_LS)?"block":"none";$("#keySheet").classList.add("open");
+}
+function loadJsQR(){return window.jsQR?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="jsQR.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+async function startScan(){
+  stopScan();
+  try{
+    await loadJsQR();
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+  }catch(e){keyMsg("Die Kamera ist nicht verfügbar oder nicht erlaubt. Erlaube den Kamerazugriff in den iOS-Einstellungen oder tippe den Schlüssel von Hand ein.",true);return}
+  const v=$("#qrVideo");v.srcObject=stream;v.style.display="block";try{await v.play()}catch(e){}
+  keyMsg("Halte die Kamera auf den QR-Code …");
+  const c=$("#qrCanvas"),ctx=c.getContext("2d",{willReadFrequently:true});
+  scanTimer=setInterval(()=>{
+    if(v.readyState<2||!v.videoWidth)return;
+    const sc=Math.min(1,720/v.videoWidth);c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);
+    ctx.drawImage(v,0,0,c.width,c.height);
+    const img=ctx.getImageData(0,0,c.width,c.height);
+    const code=window.jsQR(img.data,c.width,c.height,{inversionAttempts:"dontInvert"});
+    if(code&&code.data){stopScan();submitKey(code.data)}
+  },200);
+}
+async function submitKey(raw){
+  const pw=String(raw).replace(/\s+/g,"");
+  if(!pw){keyMsg("Bitte einen Schlüssel einlesen oder eintippen.",true);return}
+  keyMsg("Entschlüssele …");
+  const r=await tryUnlock(pw);
+  if(r==="ok"){try{localStorage.setItem(KEY_LS,pw)}catch(e){}$("#keyInput").value="";$("#keySheet").classList.remove("open");onDataChanged()}
+  else if(r==="wrong")keyMsg("Dieser Schlüssel passt nicht zu den Daten. Bitte den richtigen QR-Code erneut scannen.",true);
+  else if(r==="nocrypto")keyMsg("Dieser Browser kann nicht entschlüsseln (Verschlüsselung nur über https verfügbar).",true);
+  else keyMsg("Die verschlüsselten Daten konnten nicht geladen werden. Bitte Internetverbindung prüfen und erneut versuchen.",true);
+}
+$("#scanBtn").addEventListener("click",startScan);
+$("#keyOk").addEventListener("click",()=>submitKey($("#keyInput").value));
+$("#keyInput").addEventListener("keydown",e=>{if(e.key==="Enter")submitKey(e.target.value)});
+$("#keyBtn").addEventListener("click",()=>openKeySheet(localStorage.getItem(KEY_LS)?"Ein Schlüssel ist auf diesem Gerät gespeichert. Du kannst einen neuen einlesen oder ihn entfernen.":""));
+$("#keyDel").addEventListener("click",()=>{
+  if(!confirm("Schlüssel von diesem Gerät entfernen? Die alten Trainings sind danach nicht mehr sichtbar, bis du ihn wieder einliest."))return;
+  try{localStorage.removeItem(KEY_LS);localStorage.removeItem(ENC_LS)}catch(e){}
+  decrypted=[];$("#keySheet").classList.remove("open");onDataChanged();
+});
+function onDataChanged(){refreshSuggestions();render()}
+
+/* ---------- Start ---------- */
+(async function start(){
+  store.draft=store.draft&&store.draft.date===today?store.draft:null;
+  const pw=localStorage.getItem(KEY_LS);
+  let status=null;
+  if(pw){status=await tryUnlock(pw)}
+  if(!store.draft){store.draft=newDraft();save()}else refreshSuggestions();
+  render();
+  if(!pw)openKeySheet();
+  else if(status==="wrong")openKeySheet("Der gespeicherte Schlüssel passt nicht zu den Daten. Bitte den QR-Code erneut scannen.",true);
+  else if(status==="nodata")keyMsg("");
+})();
+</script>
+<div class="sheet" id="zoomSheet"><div class="panel"><h2 id="zoomTitle" style="font-size:17px;margin-bottom:10px"></h2><img id="zoomImg" alt="" style="width:100%;border-radius:14px;background:#fff"><button class="btn3" data-close style="margin-top:10px">Schließen</button></div></div>
+</body>
+</html>
