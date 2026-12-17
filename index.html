@@ -105,6 +105,7 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 <div class="sheet" id="lastSheet"><div class="panel"><h2 id="lpTitle">Protokolle</h2><select id="lpSel" style="width:100%;height:44px;border:1px solid #e5e5ea;border-radius:12px;font-size:16px;padding:0 10px;margin-bottom:10px;background:#fff;font-family:inherit"></select><div class="meta" id="lpMeta"></div><div id="lpBody"></div><button class="btn3" id="lpUse" style="margin-bottom:8px">Werte als Vorschlag übernehmen</button><button class="btn3" data-close>Schließen</button></div></div>
 <div class="sheet" id="copySheet"><div class="panel"><h2>Protokoll für den Fitness-Coach</h2><div class="toast" id="toast"></div><div class="meta" id="sendHint" style="font-size:13px;color:#3a3a3c;margin-bottom:8px"></div><button class="btn2" id="scAgain" style="display:none;background:#5856d6">Kurzbefehl erneut öffnen</button><div class="warn" id="warn"></div><textarea id="copyText"></textarea><button class="btn2" id="copyAgain">Nochmal kopieren</button><button class="btn3" data-close>Schließen</button></div></div>
 
+<div class="sheet" id="zoomSheet"><div class="panel"><h2 id="zoomTitle" style="font-size:17px;margin-bottom:10px"></h2><img id="zoomImg" alt="" style="width:100%;border-radius:14px;background:#fff"><button class="btn3" data-close style="margin-top:10px">Schließen</button></div></div>
 <script>
 /* ---------- Konfiguration ---------- */
 // Webhook ist vorbereitet, aber AUS. Keine Zugangsdaten hier eintragen, bevor das mit Michael abgestimmt ist.
@@ -380,8 +381,9 @@ $("#lpUse").addEventListener("click",()=>{
   refreshSuggestions(true);render();closeSheet($("#lastSheet"));
 });
 const closeSheet=sh=>{sh.classList.remove("open");if(sh.id==="keySheet")stopScan()};
-document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeSheet(b.closest(".sheet"))));
-document.querySelectorAll(".sheet").forEach(sh=>sh.addEventListener("click",e=>{if(e.target===sh)closeSheet(sh)}));
+// Delegiert am document: funktioniert auch für Sheets, die erst nach dem Skript im HTML stehen
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-close]");if(b){const sh=b.closest(".sheet");if(sh)closeSheet(sh);return}if(e.target.classList&&e.target.classList.contains("sheet"))closeSheet(e.target)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".sheet.open").forEach(closeSheet)});
 
 /* ---------- Kopiertext ---------- */
 function entryFromDraft(){
@@ -529,6 +531,5 @@ function onDataChanged(){refreshSuggestions();render()}
   else if(status==="nodata")keyMsg("");
 })();
 </script>
-<div class="sheet" id="zoomSheet"><div class="panel"><h2 id="zoomTitle" style="font-size:17px;margin-bottom:10px"></h2><img id="zoomImg" alt="" style="width:100%;border-radius:14px;background:#fff"><button class="btn3" data-close style="margin-top:10px">Schließen</button></div></div>
 </body>
 </html>
