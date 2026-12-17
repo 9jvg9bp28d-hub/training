@@ -13,12 +13,12 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;background:#f2f2f7;color:#000;padding:0 14px calc(120px + env(safe-area-inset-bottom));}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;background:#f2f2f7;color:#000;padding:0 8px calc(120px + env(safe-area-inset-bottom));}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 2px 12px}
 h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 .sub{font-size:14px;color:#8e8e93;margin-top:2px}
 .pill{background:#e3effc;color:#0a66d6;border:1px solid #c9ddf6;border-radius:30px;padding:10px 14px;font-size:14px;font-weight:600;white-space:nowrap;font-family:inherit}
-.card{background:#fff;border-radius:20px;padding:14px 14px 12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.card{background:#fff;border-radius:20px;padding:14px 8px 12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .name{font-size:18px;font-weight:700;line-height:1.2}
 .last{font-size:13px;color:#8e8e93;margin-top:5px}
@@ -31,14 +31,16 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 .pic.ph svg{width:30px;height:30px}
 .arr{font-size:16px;color:#1c1c1e}
 .sep{height:1px;background:#e5e5ea;margin:10px 0 8px}
-.setrow{display:flex;align-items:center;gap:6px;margin-bottom:8px}
-.sl{width:42px;font-size:12px;color:#8e8e93;flex:none;white-space:nowrap}
+.setrow{display:flex;align-items:center;gap:4px;margin-bottom:8px}
+.setrow>.fld+.fld,.setrow>.bwtag+.fld{margin-left:10px}
+.sl{width:30px;font-size:12px;color:#8e8e93;flex:none;white-space:nowrap}
+.sl.wide{width:46px}
 .fld{display:flex;align-items:center;border:1px solid #e5e5ea;border-radius:12px;height:44px;flex:1;min-width:0;overflow:hidden}
-.fld button{width:30px;height:100%;border:0;background:#f7f7fa;font-size:20px;color:#1c1c1e;font-family:inherit;flex:none}
+.fld button{width:40px;height:100%;border:0;background:#f7f7fa;font-size:20px;color:#1c1c1e;font-family:inherit;flex:none}
 .fld button:active{background:#e5e5ea}
 .fld input{flex:1;min-width:0;width:100%;border:0;text-align:center;font-size:17px;font-weight:500;font-family:inherit;background:#fff;color:#000;padding:0;height:100%;-webkit-appearance:none;border-radius:0}
 .fld input.sug{color:#aeaeb2}
-.fld .u{font-size:12px;color:#8e8e93;padding-right:6px;flex:none}
+.fld .u{font-size:12px;color:#8e8e93;padding-right:3px;flex:none}
 .bwtag{flex:1;text-align:center;font-size:15px;color:#8e8e93;border:1px dashed #d1d1d6;border-radius:12px;height:44px;line-height:42px}
 .ml{flex:1;min-width:0}
 .ml label{display:block;font-size:13px;color:#3a3a3c;margin-bottom:4px;font-weight:600}
@@ -282,7 +284,7 @@ function setRow(x,ei,si){
   const s=D().ex[x.id].sets[si];
   const w=(x.bw||x.noWeight)?`<div class="bwtag">${x.bw?"Körpergewicht":"ohne Gewicht"}</div>`:fieldHTML("w",ei,si,s.w,!s.touched,"kg");
   const r=x.weightOnly?"":fieldHTML("r",ei,si,s.r,!s.touched,x.time?"s":"Wdh.");
-  return `<div class="setrow" id="sr-${ei}-${si}"><div class="sl">${x.weightOnly?"Gewicht":"Satz "+(si+1)}</div>${w}${r}<button class="chk ${s.done?"on":""}" data-act="done" data-e="${ei}" data-s="${si}" aria-label="Satz abhaken">${CHECK}</button></div>`;
+  return `<div class="setrow" id="sr-${ei}-${si}"><div class="sl${x.weightOnly?" wide":""}">${x.weightOnly?"Gewicht":"Satz "+(si+1)}</div>${w}${r}<button class="chk ${s.done?"on":""}" data-act="done" data-e="${ei}" data-s="${si}" aria-label="Satz abhaken">${CHECK}</button></div>`;
 }
 function card(x,ei){
   const e=D().ex[x.id];
