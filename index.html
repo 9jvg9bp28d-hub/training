@@ -448,15 +448,20 @@ let lastShortcutURL="";
 const SC_LS="training-app-shortcut";
 const shortcutOn=()=>localStorage.getItem(SC_LS)!=="aus";
 function buildPayload(entry,text){
+  // Kompaktes Format (Version 2): Protokolltext einmal, dazu nur die Satzdaten je Übung als Liste.
+  // Notizen, Kommentar und Körpermaße stehen schon im Text; Datum/Uhrzeit nur einmal.
+  // daten_expand.py (geheim-Ordner) baut daraus das bisherige Objekt inkl. "einheit" wieder auf.
   const now=new Date();
   const uhrzeit=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-  const einheit={date:entry.date,uhrzeit,ex:{},comment:entry.comment||""};
-  Object.keys(entry.ex).forEach(id=>{einheit.ex[id]={sets:entry.ex[id].sets.map(s=>({w:s.w,r:s.r})),note:entry.ex[id].note||""}});
-  const p={typ:"trainingsprotokoll",version:1,text,datum:entry.date,uhrzeit,einheit};
-  if(entry.masse&&Object.keys(entry.masse).length){
-    einheit.masse={...entry.masse};p.masse={...entry.masse};
-    if(typeof entry.masse.taille==="number")p.taille=entry.masse.taille;
-  }
+  const x=Object.keys(entry.ex).map(id=>{
+    const sets=entry.ex[id].sets, note=entry.ex[id].note||"";
+    const same=sets.every(s=>s.w===sets[0].w);
+    const row=same?[id,sets[0].w??null,sets.map(s=>s.r??null)]:[id,sets.map(s=>[s.w??null,s.r??null])];
+    if(note)row.push(note);
+    return row;
+  });
+  const p={typ:"trainingsprotokoll",version:2,text,datum:entry.date,uhrzeit,x};
+  if(entry.masse&&typeof entry.masse.taille==="number")p.taille=entry.masse.taille;
   return p;
 }
 function shortcutURL(payload){
