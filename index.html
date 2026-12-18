@@ -56,6 +56,7 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 .addset{background:none;border:0;color:#0a66d6;font-size:13px;font-family:inherit;padding:2px 0}
 .cm{display:flex;gap:6px;align-items:center;margin-top:4px}
 .cm input{flex:1;min-width:0;border:1px solid #e5e5ea;border-radius:12px;height:40px;padding:0 10px;font-size:15px;font-family:inherit}
+.lastnote{font-size:12.5px;color:#8e8e93;margin-top:5px;padding:0 4px;font-style:italic;user-select:none;-webkit-user-select:none}
 .cm button{width:40px;height:40px;border:1px solid #e5e5ea;border-radius:12px;background:#f7f7fa;font-size:16px;color:#1c1c1e;font-family:inherit}
 .opts{display:none;flex-wrap:wrap;gap:6px;margin-top:6px}
 .opts.open{display:flex}
@@ -201,6 +202,7 @@ function setsFromLast(x,last){
   return sets;
 }
 function noteFromLast(x){const p=prevFor(x);return p?(p.ex[x.id].note||"").trim():""}
+const NOTE_V=2; // ab Version 2: Bemerkungsfeld wird nicht mehr aus dem letzten Protokoll vorbelegt
 /* ---------- Körpermaße ---------- */
 const MASSE=[["taille","Taille"],["hals","Hals"],["bizeps","Bizeps"]];
 function masseHistory(){
@@ -239,19 +241,22 @@ function masseText(ms){return MASSE.filter(([k])=>typeof ms[k]==="number").map((
 
 function newDraft(){
   const last=lastEntry(), d={date:today,comment:"",ex:{}};
-  EX.forEach(x=>{d.ex[x.id]={sets:setsFromLast(x,last),note:noteFromLast(x),noteTouched:false}});
+  EX.forEach(x=>{d.ex[x.id]={sets:setsFromLast(x,last),note:"",noteTouched:false,noteV:NOTE_V}});
   return d;
 }
 // Vorschlagswerte nach (neuem) Entschlüsseln aktualisieren, Eingaben bleiben unangetastet
 function refreshSuggestions(force){
   const last=lastEntry();
   EX.forEach(x=>{
-    if(force){D().ex[x.id]={sets:setsFromLast(x,last),note:noteFromLast(x),noteTouched:false};return} // Button „Werte als Vorschlag übernehmen“: alles aus dem gewählten Protokoll
-    if(!D().ex[x.id])D().ex[x.id]={sets:setsFromLast(x,last),note:noteFromLast(x),noteTouched:false};
+    if(force){D().ex[x.id]={sets:setsFromLast(x,last),note:"",noteTouched:false,noteV:NOTE_V};return} // Button „Werte als Vorschlag übernehmen“: Werte aus dem gewählten Protokoll, Bemerkung bleibt leer
+    if(!D().ex[x.id])D().ex[x.id]={sets:setsFromLast(x,last),note:"",noteTouched:false,noteV:NOTE_V};
     const e=D().ex[x.id];
     if(e.sets.every(s=>!s.touched&&!s.done))e.sets=setsFromLast(x,last);
     else e.sets.forEach((s,i)=>{if(s.touched||s.done)return;const sug=setsFromLast(x,last);const src=sug[i]||sug[sug.length-1];s.w=src.w;s.r=src.r});
-    if(!e.noteTouched)e.note=noteFromLast(x); // Kommentar-Vorschlag aus dem letzten Protokoll
+    // Bemerkung nie aus dem letzten Protokoll vorbelegen (nur als Hinweis „Letztes Mal“ anzeigen).
+    // Alte Entwürfe ohne noteV hatten die letzte Bemerkung vorbelegt: diese entfernen, selbst Getipptes (noteTouched) bleibt.
+    if(e.noteV!==NOTE_V){if(!e.noteTouched)e.note="";e.noteV=NOTE_V}
+    if(!e.noteTouched)e.note="";
   });
   save();
 }
@@ -287,12 +292,17 @@ function setRow(x,ei,si){
   const r=x.weightOnly?"":fieldHTML("r",ei,si,s.r,!s.touched,x.time?"s":"Wdh.");
   return `<div class="setrow" id="sr-${ei}-${si}"><div class="sl${x.weightOnly?" wide":""}">${x.weightOnly?"Gewicht":"Satz "+(si+1)}</div>${w}${r}<button class="chk ${s.done?"on":""}" data-act="done" data-e="${ei}" data-s="${si}" aria-label="Satz abhaken">${CHECK}</button></div>`;
 }
+function lastNoteHTML(x){
+  const n=noteFromLast(x);if(!n)return "";
+  const p=prevFor(x);
+  return '<div class="lastnote">Letztes Mal'+(p?" ("+short(p.date)+")":"")+": "+esc(n)+'</div>';
+}
 function card(x,ei){
   const e=D().ex[x.id];
   return `<section class="card" id="ex-${ei}"><div class="top"><div><div class="name">${esc(x.name)}</div><div class="last">${esc(lastText(x))}</div></div><div class="pics">${pics(x)}</div></div><div class="sep"></div>
   <div id="sets-${ei}">${e.sets.map((_,si)=>setRow(x,ei,si)).join("")}</div>
   ${x.weightOnly?"":`<button class="addset" data-act="add" data-e="${ei}">+ Satz hinzufügen</button>`}
-  <div class="cm"><input type="text" id="note-${ei}" data-note="${ei}" placeholder="Kommentar zur Übung" value="${esc(e.note)}"><button data-act="opts" data-e="${ei}" aria-label="Auswahl">▾</button></div>
+  <div class="cm"><input type="text" id="note-${ei}" data-note="${ei}" placeholder="Kommentar zur Übung" value="${esc(e.note)}"><button data-act="opts" data-e="${ei}" aria-label="Auswahl">▾</button></div>${lastNoteHTML(x)}
   <div class="opts" id="opts-${ei}">${OPTS.map(o=>`<button data-act="opt" data-e="${ei}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div></section>`;
 }
 function render(){
