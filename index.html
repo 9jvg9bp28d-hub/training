@@ -101,10 +101,11 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 <div style="display:flex;gap:6px;margin-bottom:8px"><input id="keyInput" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="oder Schlüssel eintippen" style="flex:1;min-width:0;height:46px;border:1px solid #e5e5ea;border-radius:12px;padding:0 10px;font-size:15px;font-family:ui-monospace,Menlo,monospace"><button class="btn2" id="keyOk" style="width:80px;margin:0">OK</button></div>
 <button class="btn3" data-close>Ohne Schlüssel fortfahren</button>
 <label style="display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px"><span>Über Kurzbefehl senden</span><input type="checkbox" id="scToggle" style="width:24px;height:24px"></label>
-<div class="meta" style="font-size:12px;color:#8e8e93;margin:-4px 0 10px">An: „Protokoll absenden“ kopiert den Text und öffnet den Kurzbefehl „Trainingsprotokoll senden“. Aus: nur kopieren.</div>
+<div class="meta" style="font-size:12px;color:#8e8e93;margin:-4px 0 10px">An: im Protokoll-Fenster gibt es zusätzlich den alten Weg „über Assistent senden“ (Kurzbefehl „Trainingsprotokoll senden“) als Fallback. Gesendet wird immer nur, was du antippst.</div>
+<div style="background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px"><div style="font-size:15px;margin-bottom:8px">Kurzbefehl für „An Fitness-Coach senden“</div><div style="display:flex;gap:12px"><input id="fcName" type="text" autocomplete="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:0;height:46px;border:1px solid #e5e5ea;border-radius:12px;padding:0 10px;font-size:16px"><button class="btn2" id="fcSave" style="width:100px;margin:0;min-height:46px">Speichern</button></div><div class="meta" id="fcMsg" style="font-size:12px;color:#8e8e93;margin-top:6px"></div></div>
 <button class="reset" id="keyDel" style="color:#d70015;display:none">Schlüssel von diesem Gerät entfernen</button></div></div>
 <div class="sheet" id="lastSheet"><div class="panel"><h2 id="lpTitle">Protokolle</h2><select id="lpSel" style="width:100%;height:44px;border:1px solid #e5e5ea;border-radius:12px;font-size:16px;padding:0 10px;margin-bottom:10px;background:#fff;font-family:inherit"></select><div class="meta" id="lpMeta"></div><div id="lpBody"></div><button class="btn3" id="lpUse" style="margin-bottom:8px">Werte als Vorschlag übernehmen</button><button class="btn3" data-close>Schließen</button></div></div>
-<div class="sheet" id="copySheet"><div class="panel"><h2>Protokoll für den Fitness-Coach</h2><div class="toast" id="toast"></div><div class="meta" id="sendHint" style="font-size:13px;color:#3a3a3c;margin-bottom:8px"></div><button class="btn2" id="scAgain" style="display:none;background:#5856d6">Kurzbefehl erneut öffnen</button><div class="warn" id="warn"></div><textarea id="copyText"></textarea><button class="btn2" id="copyAgain">Nochmal kopieren</button><button class="btn3" data-close>Schließen</button></div></div>
+<div class="sheet" id="copySheet"><div class="panel"><h2>Protokoll für den Fitness-Coach</h2><div class="toast" id="toast"></div><div class="meta" id="sendHint" style="font-size:13px;color:#3a3a3c;margin-bottom:8px"></div><button class="btn2" id="fcSend" style="min-height:48px;margin-bottom:12px;background:#34c759">An Fitness-Coach senden</button><button class="btn3" id="scAgain" style="display:none;min-height:46px;margin-bottom:12px">Fallback: über Assistent senden</button><div class="warn" id="warn"></div><textarea id="copyText"></textarea><button class="btn2" id="copyAgain">Nochmal kopieren</button><button class="btn3" data-close>Schließen</button></div></div>
 
 <div class="sheet" id="zoomSheet"><div class="panel"><h2 id="zoomTitle" style="font-size:17px;margin-bottom:10px"></h2><img id="zoomImg" alt="" style="width:100%;border-radius:14px;background:#fff"><button class="btn3" data-close style="margin-top:10px">Schließen</button></div></div>
 <script>
@@ -442,17 +443,29 @@ $("#copyBtn").addEventListener("click",async()=>{
   if(!isTestEntry(entry)){store.history=store.history.filter(e=>e.date!==entry.date);store.history.push(entry)}save();
   $("#copySheet").classList.add("open");
   const copied=await copyNow(text);
-  if(shortcutOn()){
-    const url=shortcutURL(buildPayload(entry,text));
-    lastShortcutURL=url;
-    $("#sendHint").textContent="Wird über den Kurzbefehl an den Assistenten geschickt. Falls der Kurzbefehl fehlt: Text ist in der Zwischenablage, im Chat beim Fitness-Coach einfügen.";
-    $("#scAgain").style.display="block";
-    $("#toast").textContent=copied?"✓ Text in die Zwischenablage kopiert":"Bitte Text markieren und manuell kopieren";
-    openShortcut(url);
-  }else{
-    $("#sendHint").textContent="";$("#scAgain").style.display="none";
-    $("#toast").textContent=copied?"✓ Protokoll ist abgesendet – in die Zwischenablage kopiert, jetzt im Chat beim Fitness-Coach einfügen":"Bitte Text markieren, manuell kopieren und im Chat beim Fitness-Coach einfügen";
-  }
+  lastShortcutURL=shortcutURL(buildPayload(entry,text));lastSent="";
+  $("#sendHint").textContent="Tippe „An Fitness-Coach senden“ – der Kurzbefehl „"+fcName()+"“ schickt das Protokoll direkt in den Chat beim Fitness-Coach. Der Text ist außerdem in der Zwischenablage.";
+  $("#scAgain").style.display=shortcutOn()?"block":"none";
+  $("#toast").textContent=copied?"✓ Gespeichert und in die Zwischenablage kopiert":"Gespeichert – bitte Text bei Bedarf manuell kopieren";
+});
+const FC_LS="training-app-fc-shortcut",FC_DEF="Protokoll an Fitness-Coach";
+const fcName=()=>{try{return (localStorage.getItem(FC_LS)||"").trim()||FC_DEF}catch(e){return FC_DEF}};
+const fcURL=text=>"shortcuts://run-shortcut?name="+encodeURIComponent(fcName())+"&input=text&text="+encodeURIComponent(text);
+let lastSent="";
+function guardSend(way){
+  if(lastSent&&lastSent!==way&&!confirm("Dieses Protokoll wurde schon "+(lastSent==="fc"?"direkt an den Fitness-Coach":"über den Assistenten")+" gesendet. Trotzdem nochmal senden?"))return false;
+  lastSent=way;return true;
+}
+$("#fcSend").addEventListener("click",()=>{
+  const text=$("#copyText").value;if(!text)return;
+  if(!guardSend("fc"))return;
+  $("#toast").textContent="Protokoll wird an Fitness-Coach gesendet …";
+  openShortcut(fcURL(text));
+});
+$("#fcSave").addEventListener("click",()=>{
+  const v=$("#fcName").value.trim();
+  try{if(v&&v!==FC_DEF)localStorage.setItem(FC_LS,v);else localStorage.removeItem(FC_LS)}catch(e){}
+  $("#fcName").value=fcName();$("#fcMsg").textContent="✓ Gespeichert: „"+fcName()+"“";
 });
 let lastShortcutURL="";
 const SC_LS="training-app-shortcut";
@@ -477,8 +490,8 @@ function buildPayload(entry,text){
 function shortcutURL(payload){
   return "shortcuts://run-shortcut?name="+encodeURIComponent("Trainingsprotokoll senden")+"&input=text&text="+encodeURIComponent(JSON.stringify(payload));
 }
-function openShortcut(url){ if(window.__scTest){window.__scTest.push(url);return} window.location.href=url; }
-$("#scAgain").addEventListener("click",()=>{if(lastShortcutURL)openShortcut(lastShortcutURL)});
+function openShortcut(url){ if(window.__scTest){window.__scTest.push(url);return} const a=document.createElement("a");a.href=url;a.style.display="none";document.body.appendChild(a);try{a.click()}catch(e){window.location.href=url}setTimeout(()=>a.remove(),1000); }
+$("#scAgain").addEventListener("click",()=>{if(!lastShortcutURL||!guardSend("alt"))return;$("#toast").textContent="Wird über den Assistenten gesendet …";openShortcut(lastShortcutURL)});
 $("#scToggle").addEventListener("change",e=>{try{localStorage.setItem(SC_LS,e.target.checked?"an":"aus")}catch(x){}});
 $("#copyAgain").addEventListener("click",async()=>{
   $("#toast").textContent=(await copyNow($("#copyText").value))?"✓ Kopiert":"Bitte manuell kopieren";
@@ -491,7 +504,7 @@ const keyMsg=(t,bad)=>{const m=$("#keyMsg");m.textContent=t;m.style.color=bad?"#
 function stopScan(){clearInterval(scanTimer);scanTimer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$("#qrVideo");v.style.display="none";v.srcObject=null}
 function openKeySheet(msg,bad){
   keyMsg(msg||"Die Trainingsdaten sind verschlüsselt. Scanne den QR-Code mit dem Schlüssel oder tippe ihn ein.",bad);
-  $("#keyDel").style.display=localStorage.getItem(KEY_LS)?"block":"none";$("#scToggle").checked=shortcutOn();$("#keySheet").classList.add("open");
+  $("#keyDel").style.display=localStorage.getItem(KEY_LS)?"block":"none";$("#scToggle").checked=shortcutOn();$("#fcName").value=fcName();$("#fcMsg").textContent="";$("#keySheet").classList.add("open");
 }
 function loadJsQR(){return window.jsQR?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="jsQR.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 async function startScan(){
