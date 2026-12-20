@@ -635,6 +635,17 @@ function calcExerciseVolume(entry,cfg){
   }
   return w1*r1+w2*r2+extra;
 }
+function exDetail(entry,cfg){
+  const e=entry&&entry.ex&&entry.ex[cfg.id];const sets=(e&&e.sets)||[];
+  const rs=sets.map(s=>s.r==null?10:s.r);const reps=rs.reduce((a,b)=>a+b,0);
+  if(cfg.bw)return {w:null,reps,text:rs.map(r=>fmtDe(r)).join(" / ")+" Wdh."};
+  const ws=sets.map(s=>(s.w==null||s.w===0)?null:s.w);
+  const same=ws.every(w=>w===ws[0]);
+  const wl=w=>w==null?"ohne Gewicht":fmtDe(w)+" kg";
+  const text=same?wl(ws[0])+" × "+rs.map(r=>fmtDe(r)).join(" / ")+" Wdh.":sets.map((s,i)=>wl(ws[i])+" × "+fmtDe(rs[i])).join(", ")+" Wdh.";
+  const eff=ws.map(w=>w==null?(cfg.bss?5:null):w).filter(w=>w!=null);
+  return {w:eff.length?eff.reduce((a,b)=>a+b,0)/eff.length:null,reps,text};
+}
 function calcSessionStats(entry){
   const vol={};
   const idxs=[];
@@ -650,12 +661,12 @@ function stats4w(hist,refToday){
   const t=refToday||today,cut=shiftIso(t,-28);
   return hist.filter(e=>e.date>=cut&&e.date<=t).map(e=>{
     const st=calcSessionStats(e);
-    return {date:e.date,label:deDate(e.date),ax:short(e.date),index:st.index,vol:st.vol,n:{index:st.index!=null?1:0}};
+    return {date:e.date,label:deDate(e.date),ax:short(e.date),index:st.index,vol:st.vol,entry:e,n:{index:st.index!=null?1:0}};
   });
 }
 function stats12m(hist,refToday){
   const t=refToday||today,p=t.split("-").map(Number),cy=p[0],cm=p[1]-1;
-  const computed=hist.filter(e=>e.date<=t).map(calcSessionStats);
+  const computed=hist.filter(e=>e.date<=t).map(e=>({...calcSessionStats(e),entry:e}));
   const byYm={};
   computed.forEach(st=>{const ym=st.date.slice(0,7);(byYm[ym]=byYm[ym]||[]).push(st)});
   const out=[];
@@ -664,16 +675,18 @@ function stats12m(hist,refToday){
     const ym=y+"-"+String(mo+1).padStart(2,"0");
     const items=byYm[ym]||[];
     const idxVals=items.map(x=>x.index).filter(v=>v!=null);
-    const vol={},n={index:idxVals.length};
+    const vol={},n={index:idxVals.length},aw={},ar={};
     INDEX_EX.forEach(cfg=>{
       const vs=items.map(x=>x.vol[cfg.id]).filter(v=>v!=null);
       n[cfg.id]=vs.length;
       vol[cfg.id]=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null;
+      const ws=[],rs=[];items.forEach(x=>{if(x.vol[cfg.id]==null)return;const d=exDetail(x.entry,cfg);if(d.w!=null)ws.push(d.w);rs.push(d.reps)});
+      aw[cfg.id]=ws.length?ws.reduce((a,b)=>a+b,0)/ws.length:null;ar[cfg.id]=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null;
     });
     out.push({
       ym,label:MON_SHORT[mo]+" "+y,ax:MON_AX[mo],
       index:idxVals.length?idxVals.reduce((a,b)=>a+b,0)/idxVals.length:null,
-      vol,n
+      vol,n,aw,ar
     });
   }
   return out;
@@ -735,8 +748,12 @@ function statChartCard(cfg,B,isM){
   }
   const sel=statSel[key];
   const stepLbl=isM?1:Math.max(1,Math.ceil(N/6));
+  const MINGAP=40,shown=[];
+  const cand=B.map((b,i)=>i).filter(i=>isM||i===0||i===N-1||(i%stepLbl===0&&(N-1-i)>=Math.ceil(stepLbl/2)));
+  if(sel!=null&&B[sel])shown.push(sel);
+  [N-1,0,...cand].forEach(i=>{if(cand.includes(i)&&!shown.includes(i)&&shown.every(j=>Math.abs(X(i)-X(j))>=(isM?0:MINGAP)))shown.push(i)});
   B.forEach((b,i)=>{
-    const showAx=isM||sel===i||i===0||i===N-1||(i%stepLbl===0&&(N-1-i)>=Math.ceil(stepLbl/2));
+    const showAx=shown.includes(i);
     if(showAx)g+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" class="ax'+(sel===i?" on":"")+'">'+esc(b.ax)+'</text>';
   });
   const segs=[];let cs=[];
@@ -763,11 +780,12 @@ function statChartCard(cfg,B,isM){
     if(v==null){
       h+='<div class="wdet"><b>'+esc(b.label)+'</b> · keine Daten</div>';
     }else if(isM){
-      const cnt=b.n[key]||0;
-      h+='<div class="wdet"><b>'+esc(b.label)+'</b> · '+cnt+' '+(cnt===1?"Einheit":"Einheiten")+' · Ø '+esc(fmtVal(v))+(unit?" "+esc(unit):"")+'</div>';
+      const cnt=isIdx?(b.n.index||0):(b.n[key]||0);
+      if(isIdx)h+='<div class="wdet"><b>'+esc(b.label)+'</b> · '+cnt+' '+(cnt===1?"Einheit":"Einheiten")+' · Ø '+esc(fmtVal(v))+'</div>';
+      else{const w=b.aw[key],r=b.ar[key];h+='<div class="wdet"><b>'+esc(b.label)+'</b> · '+esc((w!=null?"Ø "+fmtDe(w,1)+" kg · ":"")+"Ø "+fmtDe(r,1)+" Wdh. · "+cnt+" Einh. ("+fmtDe(v)+" "+unit+")")+'</div>'}
     }else{
-      const pct=!isIdx?(" · "+fmtDe((v/cfg.base)*100,1)+" % der Basis"):"";
-      h+='<div class="wdet"><b>'+esc(b.label)+'</b> · '+esc(fmtVal(v))+(unit?" "+esc(unit):"")+esc(pct)+'</div>';
+      if(isIdx)h+='<div class="wdet"><b>'+esc(b.label)+'</b> · Index '+esc(fmtVal(v))+' (Basis 30.10.2026 = 100)</div>';
+      else h+='<div class="wdet"><b>'+esc(b.label)+'</b> · '+esc(exDetail(b.entry,cfg).text+" ("+fmtDe(v)+" "+unit+")")+'</div>';
     }
   }else{
     h+='<div class="wdet hintd">'+(isM?"Tippe auf einen Monat für Details":"Tippe auf eine Einheit für Details")+'</div>';
