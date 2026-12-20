@@ -81,6 +81,29 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 .btn3{display:block;width:100%;background:#e5e5ea;color:#000;border:0;border-radius:14px;height:46px;font-size:16px;font-family:inherit}
 .toast{font-size:14px;color:#248a3d;min-height:20px;margin-bottom:8px;text-align:center;font-weight:600}
 .warn{font-size:13px;color:#b25000;margin-bottom:8px}
+.viewtabs{display:flex;background:#e5e5ea;border-radius:14px;padding:3px;gap:4px;margin:0 2px 12px}
+.viewtabs button{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;font-size:15px;font-weight:600;color:#6c6c70;font-family:inherit}
+.viewtabs button.on{background:#fff;color:#000;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.seg{display:flex;gap:12px;margin-bottom:12px}
+.seg button{flex:1;min-height:46px;border-radius:13px;border:0;background:#e5e5ea;font-size:16px;font-weight:600;color:#1c1c1e;font-family:inherit}
+.seg button.on{background:#0a66d6;color:#fff}
+.stat-card{padding:14px 12px 12px}
+.stat-card h2{font-size:17px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stat-card h2 small{font-size:12.5px;color:#8e8e93;font-weight:500;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#6c6c70;margin:-2px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legend .dash{width:16px;border-top:2px dashed #8e8e93;display:inline-block}
+.lcw{position:relative}
+.lc{display:block;overflow:visible}
+.lc .ax{font-size:10.5px;fill:#8e8e93}
+.lc .ax.on{fill:#1c1c1e;font-weight:700}
+.lc .vl{font-size:11px;font-weight:700;fill:#1c1c1e}
+.wtaps{position:absolute;top:0;bottom:0;display:flex}
+.wtaps button{flex:1;min-width:0;min-height:44px;border:0;background:transparent;padding:0}
+.wdet{font-size:13px;color:#1c1c1e;min-height:20px;margin-top:4px}
+.wdet.hintd{color:#8e8e93}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -88,12 +111,19 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
   <div><h1>Krafttraining</h1><div class="sub" id="sub"></div></div>
   <button class="pill" id="lastBtn">🕘 Letztes Protokoll</button>
 </header>
+<div class="viewtabs" id="viewTabs" role="tablist" aria-label="Ansicht">
+  <button class="on" role="tab" aria-selected="true" data-view="training">🏋️ Training</button>
+  <button role="tab" aria-selected="false" data-view="stats">📊 Statistiken</button>
+</div>
+<div id="trainingView">
 <section id="masseCard"></section>
 <main id="list"></main>
 <div class="sess"><h2>Kommentar zur ganzen Einheit</h2><textarea id="sessComment" placeholder="z. B. Gesamteindruck, Schlaf, Beschwerden …"></textarea></div>
 <button class="reset" id="resetBtn">Eingaben von heute zurücksetzen</button>
 <button class="reset" id="keyBtn">Schlüssel &amp; Einstellungen</button>
-<div class="bottom"><button class="btn" id="copyBtn">Protokoll absenden</button></div>
+</div>
+<div id="statsView" class="hidden"></div>
+<div class="bottom" id="bottomBar"><button class="btn" id="copyBtn">Protokoll absenden</button></div>
 
 <div class="sheet" id="keySheet"><div class="panel"><h2>Schlüssel einlesen</h2><div class="meta" id="keyMsg"></div>
 <video id="qrVideo" playsinline muted style="display:none;width:100%;max-height:48vh;object-fit:cover;border-radius:14px;background:#000;margin-bottom:10px"></video><canvas id="qrCanvas" style="display:none"></canvas>
@@ -544,7 +574,250 @@ $("#keyDel").addEventListener("click",()=>{
   try{localStorage.removeItem(KEY_LS);localStorage.removeItem(ENC_LS)}catch(e){}
   decrypted=[];$("#keySheet").classList.remove("open");onDataChanged();
 });
-function onDataChanged(){refreshSuggestions();render()}
+/* ---------- Statistiken ---------- */
+const STAT_RANGE_LS="training-app-stat-range";
+const MON_SHORT=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const MON_AX=["J","F","M","A","M","J","J","A","S","O","N","D"];
+const INDEX_EX=[
+  {id:"A2",name:"Klimmzüge",unit:"Wdh.",base:18,bw:true,bss:false,col:"#34c759"},
+  {id:"A1",name:"Bulgarian Split Squats",unit:"kg",base:100,bw:false,bss:true,col:"#ff9500"},
+  {id:"B1",name:"Bankdrücken",unit:"kg",base:480,bw:false,bss:false,col:"#af52de"},
+  {id:"B2",name:"Einarmiges Rudern",unit:"kg",base:500,bw:false,bss:false,col:"#ff3b30"},
+  {id:"C1",name:"RDL + Shrugs",unit:"kg",base:500,bw:false,bss:false,col:"#32ade6"},
+  {id:"C2",name:"Schulterdrücken",unit:"kg",base:288,bw:false,bss:false,col:"#5856d6"},
+  {id:"D1",name:"Bizeps-Curls",unit:"kg",base:288,bw:false,bss:false,col:"#00a389"}
+];
+let activeView="training";
+let statSel={};
+
+function getStatRange(){try{return localStorage.getItem(STAT_RANGE_LS)==="12m"?"12m":"4w"}catch(e){return "4w"}}
+function setStatRange(v){v=v==="12m"?"12m":"4w";try{localStorage.setItem(STAT_RANGE_LS,v)}catch(e){}statSel={};renderStats()}
+function shiftIso(ds,days){const p=ds.split("-").map(Number);const d=new Date(p[0],p[1]-1,p[2]+days);return iso(d)}
+function fmtDe(v,dec){
+  if(v==null||isNaN(v))return "–";
+  const d=dec!=null?dec:(Math.abs(v-Math.round(v))<1e-6?0:1);
+  const parts=v.toFixed(d).split(".");
+  parts[0]=parts[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");
+  return d>0?parts[0]+","+parts[1]:parts[0];
+}
+function calcExerciseVolume(entry,cfg){
+  const e=entry&&entry.ex&&entry.ex[cfg.id];
+  if(!e||!Array.isArray(e.sets)||!e.sets.length)return null;
+  const sets=e.sets;
+  const s1=sets[0]||{w:null,r:null};
+  const s2=sets[1]||{w:s1.w,r:null};
+  let r1=s1.r,r2=s2.r;
+  if(r1==null&&r2==null)return null;
+  if(r1==null)r1=10;
+  if(r2==null)r2=10;
+  if(cfg.bw){
+    let extra=0;
+    for(let i=2;i<sets.length;i++)if(sets[i]&&sets[i].r!=null)extra+=sets[i].r;
+    return r1+r2+extra;
+  }
+  let w1=s1.w,w2=s2.w;
+  if(cfg.bss){
+    if(w1==null||w1===0)w1=5;
+    if(w2==null||w2===0)w2=5;
+  }else{
+    if(w1==null&&w2==null)return null;
+    if(w1==null)w1=w2;
+    if(w2==null)w2=w1;
+  }
+  let extra=0;
+  for(let i=2;i<sets.length;i++){
+    if(sets[i]&&sets[i].r!=null){
+      let wi=sets[i].w;
+      if(cfg.bss&&(wi==null||wi===0))wi=5;
+      else if(wi==null)wi=w1;
+      extra+=wi*sets[i].r;
+    }
+  }
+  return w1*r1+w2*r2+extra;
+}
+function calcSessionStats(entry){
+  const vol={};
+  const idxs=[];
+  INDEX_EX.forEach(cfg=>{
+    const v=calcExerciseVolume(entry,cfg);
+    vol[cfg.id]=v;
+    if(v!=null)idxs.push((v/cfg.base)*100);
+  });
+  const index=idxs.length?idxs.reduce((a,b)=>a+b,0)/idxs.length:null;
+  return {date:entry.date,index,vol,count:idxs.length};
+}
+function stats4w(hist,refToday){
+  const t=refToday||today,cut=shiftIso(t,-28);
+  return hist.filter(e=>e.date>=cut&&e.date<=t).map(e=>{
+    const st=calcSessionStats(e);
+    return {date:e.date,label:deDate(e.date),ax:short(e.date),index:st.index,vol:st.vol,n:{index:st.index!=null?1:0}};
+  });
+}
+function stats12m(hist,refToday){
+  const t=refToday||today,p=t.split("-").map(Number),cy=p[0],cm=p[1]-1;
+  const computed=hist.filter(e=>e.date<=t).map(calcSessionStats);
+  const byYm={};
+  computed.forEach(st=>{const ym=st.date.slice(0,7);(byYm[ym]=byYm[ym]||[]).push(st)});
+  const out=[];
+  for(let m=11;m>=0;m--){
+    const d0=new Date(cy,cm-m,1),y=d0.getFullYear(),mo=d0.getMonth();
+    const ym=y+"-"+String(mo+1).padStart(2,"0");
+    const items=byYm[ym]||[];
+    const idxVals=items.map(x=>x.index).filter(v=>v!=null);
+    const vol={},n={index:idxVals.length};
+    INDEX_EX.forEach(cfg=>{
+      const vs=items.map(x=>x.vol[cfg.id]).filter(v=>v!=null);
+      n[cfg.id]=vs.length;
+      vol[cfg.id]=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null;
+    });
+    out.push({
+      ym,label:MON_SHORT[mo]+" "+y,ax:MON_AX[mo],
+      index:idxVals.length?idxVals.reduce((a,b)=>a+b,0)/idxVals.length:null,
+      vol,n
+    });
+  }
+  return out;
+}
+function niceStep(r){
+  const raw=r/3,m=Math.pow(10,Math.floor(Math.log10(raw||1))),q=raw/m;
+  return (q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*m;
+}
+function statScale(vals){
+  if(!vals.length)return {lo:0,hi:100,st:25};
+  let lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+  const pad=Math.max((hi-lo)*0.18,hi*0.06,1);
+  lo=Math.max(0,lo-pad);hi=hi+pad;
+  const st=niceStep(hi-lo);
+  lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  if(hi<=lo)hi=lo+st;
+  return {lo,hi,st};
+}
+function statChartCard(cfg,B,isM){
+  const key=cfg.key,name=cfg.name,unit=cfg.unit,col=cfg.col,isIdx=key==="index";
+  const vals=B.map(b=>isIdx?b.index:b.vol[key]);
+  const has=vals.filter(v=>v!=null);
+  const N=B.length;
+  const fmtVal=v=>isIdx?fmtDe(v,1):fmtDe(v);
+  let head="keine Daten";
+  if(has.length){
+    if(isM){
+      const cur=vals[N-1];
+      if(cur!=null)head="Dieser Monat Ø "+fmtVal(cur)+(unit?" "+unit:"");
+      else{const avg=has.reduce((a,b)=>a+b,0)/has.length;head="12-Monate Ø "+fmtVal(avg)+(unit?" "+unit:"")}
+    }else{
+      const last=has[has.length-1];
+      head="Letzte: "+fmtVal(last)+(unit?" "+unit:"");
+      if(has.length>=2){
+        const avg=has.reduce((a,b)=>a+b,0)/has.length;
+        head+=" · Ø "+fmtVal(avg);
+      }
+    }
+  }
+  const legLeft=isIdx?(isM?"Ø Gesamtindex/Monat":"Gesamtindex je Einheit"):(isM?"Ø Volumen/Monat":"Volumen je Einheit");
+  const legRight=isIdx?"Basis 30.10.2026 = 100":("Basis: "+fmtDe(cfg.base)+(unit?" "+unit:"")+(cfg.bss?" · ohne Gew. = 5 kg":""));
+  let h='<section class="card stat-card" data-sk="'+key+'"><h2><span>'+esc(name)+'</span><small>'+esc(head)+'</small></h2>'+
+    '<div class="legend"><span><i class="dot" style="background:'+col+'"></i>'+esc(legLeft)+'</span><span>'+(isIdx?'<i class="dash"></i>':'')+esc(legRight)+'</span></div>';
+  if(!has.length){
+    return h+'<div class="wdet hintd">Keine Einheiten in diesem Zeitraum.</div></section>';
+  }
+  const Wd=340,H=172,L=42,R=10,T=16,Btm=26,pw=Wd-L-R,ph=H-T-Btm,sc=statScale(has);
+  const X=i=>N===1?L+pw/2:L+pw*(i+0.5)/N;
+  const Y=v=>T+ph*(1-(v-sc.lo)/(sc.hi-sc.lo));
+  let g='<svg class="lc" viewBox="0 0 '+Wd+' '+H+'" width="100%" role="img" aria-label="'+esc(name)+' '+(isM?"Letzte 12 Monate":"Letzte 4 Wochen")+'">';
+  for(let v=sc.lo;v<=sc.hi+1e-9;v+=sc.st){
+    const y=Y(v);
+    g+='<line x1="'+L+'" x2="'+(Wd-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#ececf0"/>'+
+       '<text x="'+(L-6)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" class="ax">'+fmtDe(v,0)+'</text>';
+  }
+  if(isIdx&&100>=sc.lo&&100<=sc.hi){
+    const gy=Y(100);
+    g+='<line x1="'+L+'" x2="'+(Wd-R)+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="#8e8e93" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  }
+  const sel=statSel[key];
+  const stepLbl=isM?1:Math.max(1,Math.ceil(N/6));
+  B.forEach((b,i)=>{
+    const showAx=isM||sel===i||i===0||i===N-1||(i%stepLbl===0&&(N-1-i)>=Math.ceil(stepLbl/2));
+    if(showAx)g+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" class="ax'+(sel===i?" on":"")+'">'+esc(b.ax)+'</text>';
+  });
+  const segs=[];let cs=[];
+  vals.forEach((v,i)=>{if(v==null){if(cs.length)segs.push(cs);cs=[]}else cs.push(X(i).toFixed(1)+","+Y(v).toFixed(1))});
+  if(cs.length)segs.push(cs);
+  segs.forEach(sg=>{if(sg.length>1)g+='<polyline fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+sg.join(" ")+'"/>'});
+  const showAll=has.length<=1;
+  vals.forEach((v,i)=>{
+    if(v==null)return;
+    const isSel=sel===i;
+    g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(isSel?6:4.2)+'" fill="'+(isSel?"#fff":col)+'" stroke="'+col+'" stroke-width="2.5"/>';
+    if(showAll||isSel){
+      let ly=Y(v)-10;if(ly<T+2)ly=Y(v)+18;
+      g+='<text class="vl" x="'+X(i).toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="middle">'+esc(fmtVal(v))+'</text>';
+    }
+  });
+  g+='</svg>';
+  let taps='<div class="wtaps" style="left:'+(L/Wd*100)+'%;right:'+(R/Wd*100)+'%">';
+  B.forEach((b,i)=>{taps+='<button data-sact="pt" data-sk="'+key+'" data-si="'+i+'" aria-label="'+esc(b.label)+'"></button>'});
+  taps+='</div>';
+  h+='<div class="lcw">'+g+taps+'</div>';
+  if(sel!=null&&B[sel]){
+    const b=B[sel],v=vals[sel];
+    if(v==null){
+      h+='<div class="wdet"><b>'+esc(b.label)+'</b> · keine Daten</div>';
+    }else if(isM){
+      const cnt=b.n[key]||0;
+      h+='<div class="wdet"><b>'+esc(b.label)+'</b> · '+cnt+' '+(cnt===1?"Einheit":"Einheiten")+' · Ø '+esc(fmtVal(v))+(unit?" "+esc(unit):"")+'</div>';
+    }else{
+      const pct=!isIdx?(" · "+fmtDe((v/cfg.base)*100,1)+" % der Basis"):"";
+      h+='<div class="wdet"><b>'+esc(b.label)+'</b> · '+esc(fmtVal(v))+(unit?" "+esc(unit):"")+esc(pct)+'</div>';
+    }
+  }else{
+    h+='<div class="wdet hintd">'+(isM?"Tippe auf einen Monat für Details":"Tippe auf eine Einheit für Details")+'</div>';
+  }
+  return h+'</section>';
+}
+function renderStats(){
+  const sv=$("#statsView");if(!sv)return;
+  const rng=getStatRange(),isM=rng==="12m";
+  let h='<div class="seg" role="tablist" aria-label="Zeitraum">'+
+    '<button class="'+(isM?"":"on")+'" role="tab" aria-selected="'+(!isM)+'" data-sact="range" data-v="4w">Letzte 4 Wochen</button>'+
+    '<button class="'+(isM?"on":"")+'" role="tab" aria-selected="'+isM+'" data-sact="range" data-v="12m">Letzte 12 Monate</button>'+
+    '</div>';
+  const hist=allHistory();
+  if(!hist.length){
+    h+='<section class="card stat-card"><div class="name" style="margin-bottom:6px">Noch keine Trainingsdaten geladen</div><div class="last" style="margin-bottom:12px">Lies deinen Schlüssel ein, um alle bisherigen Einheiten entschlüsselt in den Diagrammen anzuzeigen.</div><button class="btn2" data-sact="unlock" style="margin-bottom:0">Schlüssel einlesen</button></section>';
+    sv.innerHTML=h;return;
+  }
+  const B=isM?stats12m(hist,today):stats4w(hist,today);
+  const charts=[{key:"index",name:"Gesamtindex",unit:"",col:"#0a66d6"},...INDEX_EX.map(x=>({...x,key:x.id}))];
+  charts.forEach(cfg=>{h+=statChartCard(cfg,B,isM)});
+  sv.innerHTML=h;
+}
+function setView(v){
+  activeView=v==="stats"?"stats":"training";
+  const isS=activeView==="stats";
+  $("#trainingView").classList.toggle("hidden",isS);
+  $("#bottomBar").classList.toggle("hidden",isS);
+  $("#statsView").classList.toggle("hidden",!isS);
+  $("#viewTabs").querySelectorAll("button").forEach(b=>{
+    const on=b.dataset.view===activeView;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-selected",String(on));
+  });
+  if(isS)renderStats();
+}
+$("#viewTabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-view]");
+  if(b)setView(b.dataset.view);
+});
+$("#statsView").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-sact]");if(!b)return;
+  const act=b.dataset.sact;
+  if(act==="range")setStatRange(b.dataset.v);
+  else if(act==="pt"){const k=b.dataset.sk,i=+b.dataset.si;statSel[k]=statSel[k]===i?null:i;renderStats()}
+  else if(act==="unlock")openKeySheet();
+});
+window.__taStats={INDEX_EX,calcExerciseVolume,calcSessionStats,stats4w,stats12m,statScale,fmtDe};
+
+function onDataChanged(){refreshSuggestions();render();if(activeView==="stats")renderStats()}
 
 /* ---------- Start ---------- */
 (async function start(){
