@@ -27,4 +27,3 @@ Quelle: https://github.com/yuhonas/free-exercise-db – Lizenz: The Unlicense (h
 ## Bibliotheken
 | Bibliothek | Datei | Quelle | Lizenz |
 |---|---|---|---|
-| jsQR 1.4.0 (QR-Code-Erkennung, lokal eingebunden) | jsQR.js | https://github.com/cozmo/jsQR | Apache License 2.0 |

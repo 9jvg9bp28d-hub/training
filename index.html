@@ -104,12 +104,31 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 .wdet{font-size:13px;color:#1c1c1e;min-height:20px;margin-top:4px}
 .wdet.hintd{color:#8e8e93}
 .hidden{display:none!important}
+
+.hdrr{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none}
+.hdrr .pill{min-height:44px}
+.hubpill{min-height:44px;border:0;border-radius:22px;padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap;font-family:inherit;background:#e3effc;color:#0a66d6}
+.hubpill.ok{background:#e4f6e8;color:#1a8f3c}.hubpill.busy{background:#e3effc;color:#0a66d6}.hubpill.warn{background:#fff1dc;color:#8a4b00}.hubpill.bad{background:#fdecea;color:#d70015}.hubpill.off{background:#ececf0;color:#6c6c70}
+.hcard{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px}
+.hcard h3{font-size:16px;margin-bottom:4px}
+.hcard .meta{margin-bottom:6px}
+.fl{display:block;font-size:13px;color:#6c6c70;margin:12px 0 6px}
+.fi{display:block;width:100%;height:46px;border:1px solid #e5e5ea;border-radius:12px;padding:0 10px;font-size:16px;font-family:inherit;background:#fff}
+.hrow{display:flex;gap:12px;margin-top:12px}
+.hb{flex:1;min-height:46px;border:0;border-radius:14px;font-size:15px;font-weight:600;font-family:inherit;padding:0 10px}
+.hb.p{background:#0a66d6;color:#fff}.hb.g{background:#e5e5ea;color:#000}.hb.r{background:#fdecea;color:#d70015}
+.hmsg{font-size:13px;margin-top:10px;min-height:18px}.hmsg.ok{color:#248a3d}.hmsg.bad{color:#d70015}
+.reset{min-height:44px}
+.btn2{margin-bottom:12px}
+.btn3{margin-bottom:10px}
+.ftoast{position:fixed;left:14px;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));background:rgba(28,28,30,.92);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;text-align:center;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.ftoast.show{opacity:1}
 </style>
 </head>
 <body>
 <header>
   <div><h1>Krafttraining</h1><div class="sub" id="sub"></div></div>
-  <button class="pill" id="lastBtn">🕘 Letztes Protokoll</button>
+  <div class="hdrr"><button class="pill" id="lastBtn">🕘 Letztes Protokoll</button><button class="hubpill" id="hubpill" aria-label="Synchronisierungsstatus">Hub</button></div>
 </header>
 <div class="viewtabs" id="viewTabs" role="tablist" aria-label="Ansicht">
   <button class="on" role="tab" aria-selected="true" data-view="training">🏋️ Training</button>
@@ -120,20 +139,16 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 <main id="list"></main>
 <div class="sess"><h2>Kommentar zur ganzen Einheit</h2><textarea id="sessComment" placeholder="z. B. Gesamteindruck, Schlaf, Beschwerden …"></textarea></div>
 <button class="reset" id="resetBtn">Eingaben von heute zurücksetzen</button>
-<button class="reset" id="keyBtn">Schlüssel &amp; Einstellungen</button>
+<button class="reset" id="keyBtn">Einstellungen &amp; Daten-Hub</button>
 </div>
 <div id="statsView" class="hidden"></div>
 <div class="bottom" id="bottomBar"><button class="btn" id="copyBtn">Protokoll absenden</button></div>
 
-<div class="sheet" id="keySheet"><div class="panel"><h2>Schlüssel einlesen</h2><div class="meta" id="keyMsg"></div>
-<video id="qrVideo" playsinline muted style="display:none;width:100%;max-height:48vh;object-fit:cover;border-radius:14px;background:#000;margin-bottom:10px"></video><canvas id="qrCanvas" style="display:none"></canvas>
-<button class="btn2" id="scanBtn">Schlüssel per QR-Code einlesen</button>
-<div style="display:flex;gap:6px;margin-bottom:8px"><input id="keyInput" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="oder Schlüssel eintippen" style="flex:1;min-width:0;height:46px;border:1px solid #e5e5ea;border-radius:12px;padding:0 10px;font-size:15px;font-family:ui-monospace,Menlo,monospace"><button class="btn2" id="keyOk" style="width:80px;margin:0">OK</button></div>
-<button class="btn3" data-close>Ohne Schlüssel fortfahren</button>
-<label style="display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px"><span>Über Kurzbefehl senden</span><input type="checkbox" id="scToggle" style="width:24px;height:24px"></label>
-<div class="meta" style="font-size:12px;color:#8e8e93;margin:-4px 0 10px">An: im Protokoll-Fenster gibt es zusätzlich den alten Weg „über Assistent senden“ (Kurzbefehl „Trainingsprotokoll senden“) als Fallback. Gesendet wird immer nur, was du antippst.</div>
-<div style="background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:10px"><div style="font-size:15px;margin-bottom:8px">Kurzbefehl für „An Fitness-Coach senden“</div><div style="display:flex;gap:12px"><input id="fcName" type="text" autocomplete="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:0;height:46px;border:1px solid #e5e5ea;border-radius:12px;padding:0 10px;font-size:16px"><button class="btn2" id="fcSave" style="width:100px;margin:0;min-height:46px">Speichern</button></div><div class="meta" id="fcMsg" style="font-size:12px;color:#8e8e93;margin-top:6px"></div></div>
-<button class="reset" id="keyDel" style="color:#d70015;display:none">Schlüssel von diesem Gerät entfernen</button></div></div>
+<div class="sheet" id="keySheet"><div class="panel"><h2>Einstellungen</h2><div id="hubBox"></div>
+<label style="display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:15px;min-height:46px"><span>Über Kurzbefehl senden</span><input type="checkbox" id="scToggle" style="width:24px;height:24px"></label>
+<div class="meta" style="font-size:12px;color:#8e8e93;margin:-4px 0 12px">An: im Protokoll-Fenster gibt es zusätzlich den alten Weg „über Assistent senden“ (Kurzbefehl „Trainingsprotokoll senden“) als Fallback. Gesendet wird immer nur, was du antippst. Das Protokoll geht beim Absenden außerdem automatisch in den Daten-Hub.</div>
+<div style="background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:12px"><div style="font-size:15px;margin-bottom:8px">Kurzbefehl für „An Fitness-Coach senden“</div><div style="display:flex;gap:12px"><input id="fcName" class="fi" type="text" autocomplete="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn2" id="fcSave" style="width:100px;margin:0;min-height:46px">Speichern</button></div><div class="meta" id="fcMsg" style="font-size:12px;color:#8e8e93;margin-top:6px"></div></div>
+<button class="btn3" data-close>Schließen</button></div></div>
 <div class="sheet" id="lastSheet"><div class="panel"><h2 id="lpTitle">Protokolle</h2><select id="lpSel" style="width:100%;height:44px;border:1px solid #e5e5ea;border-radius:12px;font-size:16px;padding:0 10px;margin-bottom:10px;background:#fff;font-family:inherit"></select><div class="meta" id="lpMeta"></div><div id="lpBody"></div><button class="btn3" id="lpUse" style="margin-bottom:8px">Werte als Vorschlag übernehmen</button><button class="btn3" data-close>Schließen</button></div></div>
 <div class="sheet" id="copySheet"><div class="panel"><h2>Protokoll für den Fitness-Coach</h2><div class="toast" id="toast"></div><div class="meta" id="sendHint" style="font-size:13px;color:#3a3a3c;margin-bottom:8px"></div><button class="btn2" id="fcSend" style="min-height:48px;margin-bottom:12px;background:#34c759">An Fitness-Coach senden</button><button class="btn3" id="scAgain" style="display:none;min-height:46px;margin-bottom:12px">Fallback: über Assistent senden</button><div class="warn" id="warn"></div><textarea id="copyText"></textarea><button class="btn2" id="copyAgain">Nochmal kopieren</button><button class="btn3" data-close>Schließen</button></div></div>
 
@@ -182,26 +197,21 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const CHECK='<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-8.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PH='<svg viewBox="0 0 40 40" fill="none" stroke="#c7c7cc" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="20" x2="28" y2="20"/><rect x="7" y="13" width="5" height="14" rx="1.5"/><rect x="28" y="13" width="5" height="14" rx="1.5"/></svg>';
 
-/* ---------- Verschlüsselte Trainingsdaten ---------- */
-const KEY_LS="training-app-key", ENC_LS="training-app-enc";
-let decrypted=[]; // entschlüsselte Einheiten (nur im Speicher)
+/* ---------- Trainingsdaten (kommen aus dem Daten-Hub) ---------- */
+const KEY_LS="training-app-key", ENC_LS="training-app-enc"; // nur noch für die einmalige Übernahme der alten verschlüsselten Daten
+let decrypted=[]; // Einheiten aus dem Daten-Hub (lokaler Zwischenspeicher)
 let decMessungen=[]; // Körpermaße je Datum (auch von Nicht-Trainingstagen)
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-async function decryptData(enc,pw){
+async function legacyDecrypt(enc,pw){
   const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
   const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(enc.salt),iterations:enc.iter,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(enc.iv)},key,b64(enc.ct));
-  const j=JSON.parse(new TextDecoder().decode(pt));decMessungen=j.messungen||[];return j.sessions||[];
+  const j=JSON.parse(new TextDecoder().decode(pt));return {sessions:j.sessions||[],messungen:j.messungen||[]};
 }
-async function loadEnc(){
-  try{const r=await fetch("data.enc.json",{cache:"no-store"});if(!r.ok)throw 0;const t=await r.text();const j=JSON.parse(t);try{localStorage.setItem(ENC_LS,t)}catch(e){}return j}
-  catch(e){try{const t=localStorage.getItem(ENC_LS);return t?JSON.parse(t):null}catch(e2){return null}}
-}
-// Ergebnis: "ok" | "wrong" | "nodata" | "nocrypto"
-async function tryUnlock(pw){
-  if(!window.crypto||!crypto.subtle)return "nocrypto";
-  const enc=await loadEnc();if(!enc)return "nodata";
-  try{decrypted=await decryptData(enc,pw);return "ok"}catch(e){decrypted=[];return "wrong"}
+async function legacyLoadEnc(){
+  try{const t=localStorage.getItem(ENC_LS);if(t)return JSON.parse(t)}catch(e){}
+  try{const r=await fetch("data.enc.json",{cache:"no-store"});if(r.ok)return await r.json()}catch(e){}
+  return null;
 }
 
 /* ---------- Zustand ---------- */
@@ -216,7 +226,7 @@ function allHistory(){
   return Object.values(m).sort((a,b)=>a.date<b.date?-1:1);
 }
 const draftDate=()=>store.draft?store.draft.date:today;
-// Neueste Einheit VOR heute; eine Einheit von heute zählt nur, wenn sie aus den verschlüsselten Daten stammt (nicht die heute in der App abgesendete)
+// Neueste Einheit VOR heute; eine Einheit von heute zählt nur, wenn sie aus dem Daten-Hub stammt (nicht die heute in der App abgesendete)
 function lastEntry(){if(store.draft&&store.draft.srcDate){const sel=allHistory().find(e=>e.date===store.draft.srcDate);if(sel)return sel}const h=allHistory().filter(e=>e.date<draftDate()||(e.date===draftDate()&&e._src==="enc"));return h[h.length-1]||null}
 function emptySets(){return [{w:null,r:null,done:false,touched:false},{w:null,r:null,done:false,touched:false}]}
 function prevFor(x){
@@ -411,7 +421,7 @@ function showLast(date){
 }
 $("#lastBtn").addEventListener("click",()=>{
   const h=allHistory().slice().reverse(); // alle Einheiten, inkl. heute abgesendeter
-  if(!h.length){$("#lpMeta").textContent="Noch keine Protokolle vorhanden. Mit dem Schlüssel erscheinen hier alle bisherigen Einheiten.";$("#lpBody").innerHTML="";$("#lpSel").style.display="none";$("#lpUse").style.display="none"}
+  if(!h.length){$("#lpMeta").textContent="Noch keine Protokolle vorhanden. Sobald der Daten-Hub verbunden ist, erscheinen hier alle bisherigen Einheiten.";$("#lpBody").innerHTML="";$("#lpSel").style.display="none";$("#lpUse").style.display="none"}
   else{$("#lpSel").style.display="block";$("#lpUse").style.display="block";$("#lpSel").innerHTML=h.map(e=>`<option value="${e.date}">${esc(deDate(e.date))}</option>`).join("");showLast(h[0].date)}
   $("#lastSheet").classList.add("open");
 });
@@ -421,7 +431,7 @@ $("#lpUse").addEventListener("click",()=>{
   D().srcDate=null;const def=lastEntry();D().srcDate=(def&&def.date===d)?null:d;
   refreshSuggestions(true);render();closeSheet($("#lastSheet"));
 });
-const closeSheet=sh=>{sh.classList.remove("open");if(sh.id==="keySheet")stopScan()};
+const closeSheet=sh=>{sh.classList.remove("open")};
 // Delegiert am document: funktioniert auch für Sheets, die erst nach dem Skript im HTML stehen
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-close]");if(b){const sh=b.closest(".sheet");if(sh)closeSheet(sh);return}if(e.target.classList&&e.target.classList.contains("sheet"))closeSheet(e.target)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".sheet.open").forEach(closeSheet)});
@@ -470,7 +480,7 @@ $("#copyBtn").addEventListener("click",async()=>{
   const text=buildText(entry);
   $("#copyText").value=text;
   $("#warn").textContent=skipped?skipped+" Übung(en) ohne Eingabe oder Haken wurden weggelassen.":"";
-  if(!isTestEntry(entry)){store.history=store.history.filter(e=>e.date!==entry.date);store.history.push(entry)}save();
+  if(!isTestEntry(entry)){store.history=store.history.filter(e=>e.date!==entry.date);store.history.push(entry);hubEnqueue(entry)}save();scheduleSync(300);renderHubPill();
   $("#copySheet").classList.add("open");
   const copied=await copyNow(text);
   lastShortcutURL=shortcutURL(buildPayload(entry,text));lastSent="";
@@ -528,51 +538,224 @@ $("#copyAgain").addEventListener("click",async()=>{
 });
 
 $("#list").addEventListener("click",ev=>{const p=ev.target.closest(".pic[data-zoom]");if(!p)return;$("#zoomImg").src=p.dataset.zoom;$("#zoomTitle").textContent=p.dataset.name;$("#zoomSheet").classList.add("open")});
-/* ---------- Schlüssel: QR-Scanner, manuelle Eingabe ---------- */
-let stream=null,scanTimer=null;
-const keyMsg=(t,bad)=>{const m=$("#keyMsg");m.textContent=t;m.style.color=bad?"#d70015":""};
-function stopScan(){clearInterval(scanTimer);scanTimer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$("#qrVideo");v.style.display="none";v.srcObject=null}
-function openKeySheet(msg,bad){
-  keyMsg(msg||"Die Trainingsdaten sind verschlüsselt. Scanne den QR-Code mit dem Schlüssel oder tippe ihn ein.",bad);
-  $("#keyDel").style.display=localStorage.getItem(KEY_LS)?"block":"none";$("#scToggle").checked=shortcutOn();$("#fcName").value=fcName();$("#fcMsg").textContent="";$("#keySheet").classList.add("open");
+/* ---------- Daten-Hub: Offline-First-Synchronisierung (ersetzt Schlüssel und verschlüsselte Datei) ---------- */
+let toastTimer=null;
+function toast(msg){
+  let el=document.getElementById("ftoast");
+  if(!el){el=document.createElement("div");el.id="ftoast";el.className="ftoast";el.setAttribute("role","status");document.body.appendChild(el)}
+  el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3500);
 }
-function loadJsQR(){return window.jsQR?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="jsQR.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
-async function startScan(){
-  stopScan();
+const HUB_DEF="https://hub.ruecker-cloud.de";
+const HK={url:"training-hub-url",token:"training-hub-token",cache:"training-hub-cache",outbox:"training-hub-outbox",last:"training-hub-last"};
+const hub={busy:false,again:false,state:"idle",msg:"",timer:null,retry:null};
+let hubMsgState={text:"",bad:false};
+function kvGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function kvSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function kvJSON(k){try{const s=kvGet(k);return s?JSON.parse(s):null}catch(e){return null}}
+function okHubUrl(u){return /^https:\/\/[^\s\/]+/i.test(u)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(u)}
+function normHubUrl(u){const s=String(u||"").trim().replace(/\/+$/,"");return s||HUB_DEF}
+function getHubUrl(){return normHubUrl(kvGet(HK.url))}
+function getToken(){return String(kvGet(HK.token)||"").trim()}
+function hubHM(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function hubErr(kind,msg){const e=new Error(msg);e.kind=kind;return e}
+function newOpKey(){return "tr-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6)}
+async function hubReq(method,path,body,idem,urlO,tokO){
+  const u=normHubUrl(urlO||getHubUrl()),tok=String(tokO||getToken());
+  if(!okHubUrl(u))throw hubErr("reject","Ungültige Hub-Adresse (https:// erforderlich).");
+  const hdr={"Authorization":"Bearer "+tok,"Accept":"application/json"};
+  if(body!==undefined)hdr["Content-Type"]="application/json";
+  if(idem)hdr["Idempotency-Key"]=idem;
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);let r;
+  try{r=await fetch(u+path,{method:method,headers:hdr,body:body!==undefined?JSON.stringify(body):undefined,cache:"no-store",signal:ctl.signal})}
+  catch(e){clearTimeout(t);throw hubErr("net","Keine Verbindung zum Daten-Hub.")}
+  clearTimeout(t);
+  let j=null;try{j=await r.json()}catch(e){}
+  if(r.status===401)throw hubErr("token","Token ungültig oder abgelaufen (401).");
+  if(r.status===403)throw hubErr("recht","Token hat dafür keine Berechtigung (403).");
+  if(r.status===429)throw hubErr("net","Hub bremst gerade (429) – später erneut.");
+  if(r.status>=500)throw hubErr("server","Hub-Fehler ("+r.status+").");
+  if(!r.ok)throw hubErr("reject","Hub lehnt die Anfrage ab ("+r.status+")"+(j&&typeof j.detail==="string"?": "+j.detail.slice(0,100):"")+".");
+  return j||{};
+}
+/* Warteschlange: je Datum höchstens eine Einheit, jede mit festem Idempotency-Key (Wiederholung ist gefahrlos) */
+const outboxGet=()=>{const o=kvJSON(HK.outbox);return Array.isArray(o)?o:[]};
+function hubEnqueue(entry){
+  const now=new Date(),payload=JSON.parse(JSON.stringify(entry));
+  payload.uhrzeit=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const ob=outboxGet().filter(o=>o.date!==entry.date);
+  ob.push({key:newOpKey(),date:entry.date,entry:payload});
+  kvSet(HK.outbox,JSON.stringify(ob));
+}
+function pendingCount(){return outboxGet().length}
+async function pushOutbox(){
+  let sent=0;
+  for(const op of outboxGet()){
+    try{
+      await hubReq("PUT","/api/v1/training/sessions/"+encodeURIComponent(op.date),op.entry,op.key);
+      sent++;
+    }catch(e){
+      if(e.kind!=="reject")throw e;
+      toast("Protokoll "+short(op.date)+" vom Hub abgelehnt (bleibt lokal)");
+    }
+    kvSet(HK.outbox,JSON.stringify(outboxGet().filter(o=>o.key!==op.key)));
+  }
+  return sent;
+}
+function hubDataFromExport(exp){
+  const ms=exp.measurements||{};
+  return {rev:exp.rev,sessions:exp.sessions||[],measurements:Object.keys(ms).sort().map(d=>({date:d,...ms[d]}))};
+}
+function applyHubData(c){
+  const changed=JSON.stringify(decrypted)!==JSON.stringify(c.sessions)||JSON.stringify(decMessungen)!==JSON.stringify(c.measurements);
+  decrypted=c.sessions;decMessungen=c.measurements;return changed;
+}
+async function pullHub(force){
+  const rv=await hubReq("GET","/api/v1/training/revision"),c0=kvJSON(HK.cache);
+  if(!force&&c0&&c0.rev===rv.rev)return {changed:false,data:c0};
+  const exp=await hubReq("GET","/api/v1/training/export"),c=hubDataFromExport(exp);
+  kvSet(HK.cache,JSON.stringify(c));
+  return {changed:applyHubData(c),data:c};
+}
+/* Einmalige Übernahme der alten, mit dem Schlüssel verschlüsselten Daten (nur Tage, die der Hub noch nicht kennt) */
+async function legacyMigrate(c){
+  const pw=kvGet(KEY_LS);if(!pw)return null;
+  const enc=await legacyLoadEnc();if(!enc)return {msg:"Alte verschlüsselte Daten nicht gefunden."};
+  let data;try{data=await legacyDecrypt(enc,pw)}catch(e){return {msg:"Der gespeicherte alte Schlüssel passt nicht zu den alten Daten."}}
+  const have=new Set(c.sessions.map(s=>s.date)),haveM=new Set(c.measurements.map(m=>m.date));
+  const miss=data.sessions.filter(s=>s&&!have.has(s.date)),missM=data.messungen.filter(m=>m&&!haveM.has(m.date));
+  let imported=0,rej=[];
+  if(miss.length||missM.length){
+    const r=await hubReq("POST","/api/v1/training/import",{mode:"merge",sessions:miss,messungen:missM},newOpKey());
+    imported=(r.sessions_created||0)+(r.sessions_updated||0);rej=r.rejected||[];
+  }
+  if(rej.length)return {msg:rej.length+" alte Einträge hat der Hub abgelehnt – Schlüssel bleibt vorerst gespeichert.",imported:imported};
+  kvSet(KEY_LS,null);kvSet(ENC_LS,null);
+  return {imported:imported,done:true};
+}
+let migMsg="";
+async function runSync(manual){
+  if(!getToken()){setHub("notoken");return {ok:false,reason:"notoken",msg:"Kein Token."}}
+  if(hub.busy){hub.again=true;return {ok:false,reason:"busy",msg:"Läuft schon."}}
+  hub.busy=true;clearTimeout(hub.retry);setHub("syncing");
   try{
-    await loadJsQR();
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
-  }catch(e){keyMsg("Die Kamera ist nicht verfügbar oder nicht erlaubt. Erlaube den Kamerazugriff in den iOS-Einstellungen oder tippe den Schlüssel von Hand ein.",true);return}
-  const v=$("#qrVideo");v.srcObject=stream;v.style.display="block";try{await v.play()}catch(e){}
-  keyMsg("Halte die Kamera auf den QR-Code …");
-  const c=$("#qrCanvas"),ctx=c.getContext("2d",{willReadFrequently:true});
-  scanTimer=setInterval(()=>{
-    if(v.readyState<2||!v.videoWidth)return;
-    const sc=Math.min(1,720/v.videoWidth);c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);
-    ctx.drawImage(v,0,0,c.width,c.height);
-    const img=ctx.getImageData(0,0,c.width,c.height);
-    const code=window.jsQR(img.data,c.width,c.height,{inversionAttempts:"dontInvert"});
-    if(code&&code.data){stopScan();submitKey(code.data)}
-  },200);
+    await pushOutbox();
+    let p=await pullHub(false),changed=p.changed;
+    // Lokal abgesendete Protokolle, die der Hub noch nicht kennt, nachreichen (z. B. von vor der Umstellung)
+    const known=new Set(p.data.sessions.map(s=>s.date)),queued=new Set(outboxGet().map(o=>o.date));let add=0;
+    store.history.forEach(e=>{if(e&&e.date&&!known.has(e.date)&&!queued.has(e.date)&&!isTestEntry(e)){hubEnqueue(e);add++}});
+    if(add){await pushOutbox();p=await pullHub(true);changed=true}
+    const mig=await legacyMigrate(p.data);
+    if(mig&&mig.imported){p=await pullHub(true);changed=true;migMsg="Alte Daten übernommen: "+mig.imported+" Einheiten."}
+    if(mig&&mig.msg)migMsg=mig.msg;
+    // Ältere lokale Kopien, die jetzt im Hub liegen, nicht mehr doppelt führen (heutige bleiben, damit sie nicht als Vorlage dienen)
+    const q2=new Set(outboxGet().map(o=>o.date)),k2=new Set(p.data.sessions.map(s=>s.date)),n0=store.history.length;
+    store.history=store.history.filter(e=>!(e.date<today&&k2.has(e.date)&&!q2.has(e.date)));
+    if(store.history.length!==n0){save();changed=true}
+    if(changed)onDataChanged();
+    kvSet(HK.last,hubHM(Date.now()));setHub("ok");
+    if(manual)toast("Mit dem Daten-Hub synchronisiert");
+    return {ok:true};
+  }catch(e){
+    const kind=(e&&e.kind)||"server",msg=(e&&e.message)||"Unbekannter Fehler";
+    setHub(kind,msg);
+    if(manual)toast(msg);
+    if(kind==="net"||kind==="server")hub.retry=setTimeout(()=>{if(!document.hidden)runSync(false)},60000);
+    return {ok:false,kind:kind,msg:msg};
+  }finally{
+    hub.busy=false;
+    if(hub.again){hub.again=false;scheduleSync(400)}
+  }
 }
-async function submitKey(raw){
-  const pw=String(raw).replace(/\s+/g,"");
-  if(!pw){keyMsg("Bitte einen Schlüssel einlesen oder eintippen.",true);return}
-  keyMsg("Entschlüssele …");
-  const r=await tryUnlock(pw);
-  if(r==="ok"){try{localStorage.setItem(KEY_LS,pw)}catch(e){}$("#keyInput").value="";$("#keySheet").classList.remove("open");onDataChanged()}
-  else if(r==="wrong")keyMsg("Dieser Schlüssel passt nicht zu den Daten. Bitte den richtigen QR-Code erneut scannen.",true);
-  else if(r==="nocrypto")keyMsg("Dieser Browser kann nicht entschlüsseln (Verschlüsselung nur über https verfügbar).",true);
-  else keyMsg("Die verschlüsselten Daten konnten nicht geladen werden. Bitte Internetverbindung prüfen und erneut versuchen.",true);
+function scheduleSync(ms){
+  if(!getToken())return;
+  if(hub.state==="token"||hub.state==="recht")return;
+  clearTimeout(hub.timer);hub.timer=setTimeout(()=>runSync(false),ms==null?1500:ms);
 }
-$("#scanBtn").addEventListener("click",startScan);
-$("#keyOk").addEventListener("click",()=>submitKey($("#keyInput").value));
-$("#keyInput").addEventListener("keydown",e=>{if(e.key==="Enter")submitKey(e.target.value)});
-$("#keyBtn").addEventListener("click",()=>openKeySheet(localStorage.getItem(KEY_LS)?"Ein Schlüssel ist auf diesem Gerät gespeichert. Du kannst einen neuen einlesen oder ihn entfernen.":""));
-$("#keyDel").addEventListener("click",()=>{
-  if(!confirm("Schlüssel von diesem Gerät entfernen? Die alten Trainings sind danach nicht mehr sichtbar, bis du ihn wieder einliest."))return;
-  try{localStorage.removeItem(KEY_LS);localStorage.removeItem(ENC_LS)}catch(e){}
-  decrypted=[];$("#keySheet").classList.remove("open");onDataChanged();
+async function testHubConnection(urlRaw,tokRaw){
+  const u=normHubUrl(urlRaw||getHubUrl()),t=String(tokRaw||getToken()).trim();
+  if(!t)return {ok:false,msg:"Bitte zuerst einen Daten-Hub-Token eingeben."};
+  if(!okHubUrl(u))return {ok:false,msg:"Ungültige Hub-Adresse (https:// erforderlich)."};
+  try{
+    await hubReq("GET","/api/v1/training/revision",undefined,null,u,t);
+    const s=await hubReq("GET","/api/v1/summary/training",undefined,null,u,t);
+    return {ok:true,msg:"Verbindung erfolgreich – "+(s.sessions_total||0)+" Einheiten im Hub."};
+  }catch(e){
+    if(e.kind==="recht")return {ok:false,msg:"Verbindung steht, aber der Token hat keinen Zugriff auf Training (403)."};
+    return {ok:false,msg:e.message||"Verbindung fehlgeschlagen."};
+  }
+}
+/* ---------- Status-Pille & Einstellungen ---------- */
+function hubShort(){
+  const s=hub.state;
+  if(s==="notoken")return "Einrichten";
+  if(s==="syncing")return "↻ Sync …";
+  if(s==="ok")return pendingCount()?"↻ Wartet":"✓ "+(kvGet(HK.last)||"Hub");
+  if(s==="token"||s==="recht"||s==="reject")return "! Fehler";
+  if(s==="net"||s==="server")return "⚠ Offline";
+  return pendingCount()?"↻ Wartet":"✓ Hub";
+}
+function hubStatusText(){
+  const s=hub.state,last=kvGet(HK.last),n=pendingCount(),tail=n?" · Wartende Protokolle: "+n:"";
+  if(s==="notoken")return "Noch nicht eingerichtet. Bitte Daten-Hub-Token eintragen.";
+  if(s==="syncing")return "Synchronisiere …";
+  if(s==="ok")return "Hub verbunden · zuletzt synchronisiert "+(last||"gerade eben")+" Uhr"+tail;
+  if(s==="net")return (hub.msg||"Keine Verbindung zum Hub.")+" Protokolle bleiben gespeichert und gehen automatisch raus."+tail;
+  if(s==="server")return (hub.msg||"Hub nicht erreichbar.")+" Wird erneut versucht."+tail;
+  if(s==="token"||s==="recht"||s==="reject")return (hub.msg||"Fehler.")+tail;
+  return "Bereit"+tail;
+}
+function renderHubPill(){
+  const b=$("#hubpill");if(!b)return;
+  b.textContent=hubShort();
+  b.className="hubpill "+(hub.state==="ok"?(pendingCount()?"busy":"ok"):hub.state==="syncing"?"busy":hub.state==="notoken"?"off":(hub.state==="net"||hub.state==="server")?"warn":hub.state==="idle"?(pendingCount()?"busy":"ok"):"bad");
+  const el=$("#hubstatus");if(el)el.textContent=hubStatusText();
+}
+function setHub(state,msg){hub.state=state;hub.msg=msg||"";renderHubPill()}
+function hubMsg(text,bad){hubMsgState={text:text,bad:!!bad};const el=$("#hubmsg");if(el){el.textContent=text;el.className="hmsg "+(bad?"bad":"ok")}}
+function renderHubBox(){
+  const hasTok=!!getToken();
+  $("#hubBox").innerHTML=
+   '<div class="hcard"><h3>Daten-Hub</h3><div class="meta">'+(hasTok?"Mit deinem Synology Daten-Hub verbunden. Der Token bleibt nur lokal auf diesem Gerät.":"Trag deinen Daten-Hub-Token ein, damit deine Trainings direkt auf deinem Synology NAS gespeichert werden.")+'</div>'+
+   '<label class="fl" for="huburl">Hub-Adresse (URL)</label><input class="fi" id="huburl" type="url" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="'+getHubUrl().replace(/"/g,"&quot;")+'" placeholder="'+HUB_DEF+'">'+
+   '<label class="fl" for="hubtok">Daten-Hub-Token '+(hasTok?'<span style="color:#248a3d">(gespeichert)</span>':"(noch nicht gesetzt)")+'</label><input class="fi" id="hubtok" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" placeholder="'+(hasTok?"Neuen Token einfügen (leer lassen = behalten)":"hub_…")+'">'+
+   '<div class="hrow"><button class="hb g" data-h="paste" style="flex:1.8">Aus Zwischenablage einfügen</button><button class="hb g" data-h="show">👁 Anzeigen</button></div>'+
+   '<div class="hrow"><button class="hb p" data-h="save">Speichern &amp; synchronisieren</button></div>'+
+   '<div class="hrow"><button class="hb g" data-h="test">Verbindung testen</button>'+(hasTok?'<button class="hb r" data-h="del">Token entfernen</button>':"")+'</div>'+
+   '<div class="hmsg '+(hubMsgState.bad?"bad":"ok")+'" id="hubmsg">'+esc(hubMsgState.text)+'</div></div>'+
+   '<div class="hcard"><h3>Synchronisierung</h3><div class="meta" id="hubstatus">'+esc(hubStatusText())+'</div>'+
+   '<div class="hrow"><button class="hb p" data-h="sync">Jetzt synchronisieren</button></div>'+
+   '<div class="meta" style="margin:10px 0 0">Neue Protokolle werden zuerst lokal gespeichert und im Hintergrund an den Hub gesendet – auch nach einer Offline-Phase automatisch.'+(migMsg?" "+esc(migMsg):"")+'</div></div>';
+}
+function openSettings(msg,bad){
+  if(msg)hubMsgState={text:msg,bad:!!bad};
+  renderHubBox();
+  $("#scToggle").checked=shortcutOn();$("#fcName").value=fcName();$("#fcMsg").textContent="";$("#keySheet").classList.add("open");
+}
+$("#keyBtn").addEventListener("click",()=>openSettings());
+$("#hubpill").addEventListener("click",()=>{if(hub.state==="notoken"||hub.state==="token"||hub.state==="recht"||hub.state==="reject")openSettings();else runSync(true)});
+$("#hubBox").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-h]");if(!b)return;
+  const a=b.dataset.h;
+  if(a==="show"){const ti=$("#hubtok");const shw=ti.type==="password";ti.type=shw?"text":"password";b.textContent=shw?"🙈 Verbergen":"👁 Anzeigen"}
+  else if(a==="paste"){
+    const bad=()=>hubMsg("Einfügen nicht möglich. Finger im Feld gedrückt halten und „Einsetzen“ wählen.",true);
+    if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(tx=>{if(tx&&tx.trim()){$("#hubtok").value=tx.trim();hubMsg("Token eingefügt – jetzt „Verbindung testen“ oder „Speichern & synchronisieren“ tippen.",false)}else hubMsg("Die Zwischenablage ist leer.",true)},bad);else bad();
+  }
+  else if(a==="test"){const u=normHubUrl($("#huburl").value),t=$("#hubtok").value.trim()||getToken();hubMsg("Prüfe Verbindung zum Daten-Hub …",false);testHubConnection(u,t).then(r=>hubMsg(r.msg,!r.ok))}
+  else if(a==="save"){
+    const u=normHubUrl($("#huburl").value),t=$("#hubtok").value.trim()||getToken();
+    if(!t){hubMsg("Bitte zuerst einen Daten-Hub-Token einfügen.",true);return}
+    hubMsg("Prüfe Verbindung zum Daten-Hub …",false);
+    testHubConnection(u,t).then(res=>{
+      if(!res.ok){hubMsg(res.msg,true);return}
+      if(normHubUrl(kvGet(HK.url))!==u)kvSet(HK.cache,null);
+      kvSet(HK.url,u===HUB_DEF?null:u);kvSet(HK.token,t);hub.state="idle";$("#hubtok").value="";
+      hubMsg(res.msg+" Synchronisiere …",false);
+      return runSync(true).then(r=>{hubMsg(r.ok?"Gespeichert & synchronisiert. "+res.msg:"Gespeichert, aber Sync fehlgeschlagen: "+r.msg,!r.ok);renderHubPill();if(r.ok)renderHubBox()});
+    });
+  }
+  else if(a==="sync"){hubMsg("Synchronisiere …",false);runSync(true).then(r=>hubMsg(r.ok?"Synchronisiert.":(r.msg||"Sync nicht möglich."),!r.ok))}
+  else if(a==="del"){if(confirm("Daten-Hub-Token von diesem Gerät entfernen? Lokal zwischengespeicherte Daten bleiben erhalten.")){kvSet(HK.token,null);hub.state="notoken";hub.msg="";clearTimeout(hub.timer);hubMsgState={text:"Token entfernt.",bad:false};renderHubBox();renderHubPill()}}
 });
 /* ---------- Statistiken ---------- */
 const STAT_RANGE_LS="training-app-stat-range";
@@ -801,7 +984,7 @@ function renderStats(){
     '</div>';
   const hist=allHistory();
   if(!hist.length){
-    h+='<section class="card stat-card"><div class="name" style="margin-bottom:6px">Noch keine Trainingsdaten geladen</div><div class="last" style="margin-bottom:12px">Lies deinen Schlüssel ein, um alle bisherigen Einheiten entschlüsselt in den Diagrammen anzuzeigen.</div><button class="btn2" data-sact="unlock" style="margin-bottom:0">Schlüssel einlesen</button></section>';
+    h+='<section class="card stat-card"><div class="name" style="margin-bottom:6px">Noch keine Trainingsdaten geladen</div><div class="last" style="margin-bottom:12px">Verbinde die App mit deinem Daten-Hub, um alle bisherigen Einheiten in den Diagrammen anzuzeigen.</div><button class="btn2" data-sact="unlock" style="margin-bottom:0">Daten-Hub einrichten</button></section>';
     sv.innerHTML=h;return;
   }
   const B=isM?stats12m(hist,today):stats4w(hist,today);
@@ -831,7 +1014,7 @@ $("#statsView").addEventListener("click",e=>{
   const act=b.dataset.sact;
   if(act==="range")setStatRange(b.dataset.v);
   else if(act==="pt"){const k=b.dataset.sk,i=+b.dataset.si;statSel[k]=statSel[k]===i?null:i;renderStats()}
-  else if(act==="unlock")openKeySheet();
+  else if(act==="unlock")openSettings();
 });
 window.__taStats={INDEX_EX,calcExerciseVolume,calcSessionStats,stats4w,stats12m,statScale,fmtDe};
 
@@ -840,15 +1023,21 @@ function onDataChanged(){refreshSuggestions();render();if(activeView==="stats")r
 /* ---------- Start ---------- */
 (async function start(){
   store.draft=store.draft&&store.draft.date===today?store.draft:null;
-  const pw=localStorage.getItem(KEY_LS);
-  let status=null;
-  if(pw){status=await tryUnlock(pw)}
+  const cache=kvJSON(HK.cache);
+  if(cache){applyHubData({sessions:cache.sessions||[],measurements:cache.measurements||[]})}
+  else{ // noch kein Hub-Stand: alte verschlüsselte Daten vorerst nur zur Anzeige lesen, bis die Übernahme in den Hub gelaufen ist
+    const pw=kvGet(KEY_LS);
+    if(pw){const enc=await legacyLoadEnc();if(enc){try{const d=await legacyDecrypt(enc,pw);decrypted=d.sessions;decMessungen=d.messungen}catch(e){}}}
+  }
   if(!store.draft){store.draft=newDraft();save()}else refreshSuggestions();
   render();
-  if(!pw)openKeySheet();
-  else if(status==="wrong")openKeySheet("Der gespeicherte Schlüssel passt nicht zu den Daten. Bitte den QR-Code erneut scannen.",true);
-  else if(status==="nodata")keyMsg("");
+  hub.state=getToken()?"idle":"notoken";renderHubPill();
+  if(!getToken())openSettings("Willkommen! Trag deinen Daten-Hub-Token ein, damit die Trainings aus dem Hub geladen werden.");
+  else runSync(false);
 })();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleSync(300)});
+window.addEventListener("online",()=>scheduleSync(300));
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 </script>
 </body>
 </html>
