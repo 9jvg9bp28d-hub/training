@@ -13,6 +13,9 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
+/* Kein automatischer iOS-Zoom beim Antippen von Eingabefeldern: alle Felder mindestens 16px (Pinch-Zoom bleibt möglich) */
+input,textarea,select{font-size:max(16px,1em)}
+button,a,label,input,textarea,select,[role=button]{touch-action:manipulation}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;background:#f2f2f7;color:#000;padding:0 8px calc(120px + env(safe-area-inset-bottom));}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 2px 12px}
 h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
@@ -55,7 +58,7 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 .chk.on svg{opacity:1}
 .addset{background:none;border:0;color:#0a66d6;font-size:13px;font-family:inherit;padding:2px 0}
 .cm{display:flex;gap:6px;align-items:center;margin-top:4px}
-.cm input{flex:1;min-width:0;border:1px solid #e5e5ea;border-radius:12px;height:40px;padding:0 10px;font-size:15px;font-family:inherit}
+.cm input{flex:1;min-width:0;border:1px solid #e5e5ea;border-radius:12px;height:40px;padding:0 10px;font-size:16px;font-family:inherit}
 .lastnote{font-size:12.5px;color:#8e8e93;margin-top:5px;padding:0 4px;font-style:italic;user-select:none;-webkit-user-select:none}
 .cm button{width:40px;height:40px;border:1px solid #e5e5ea;border-radius:12px;background:#f7f7fa;font-size:16px;color:#1c1c1e;font-family:inherit}
 .opts{display:none;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -63,7 +66,7 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 .opts button{border:1px solid #c9ddf6;background:#e3effc;color:#0a66d6;border-radius:16px;padding:6px 10px;font-size:13px;font-family:inherit}
 .sess{background:#fff;border-radius:20px;padding:14px;margin-bottom:12px}
 .sess h2{font-size:16px;margin-bottom:8px}
-.sess textarea{width:100%;border:1px solid #e5e5ea;border-radius:12px;padding:10px;font-size:15px;font-family:inherit;min-height:84px;resize:vertical}
+.sess textarea{width:100%;border:1px solid #e5e5ea;border-radius:12px;padding:10px;font-size:16px;font-family:inherit;min-height:84px;resize:vertical}
 .reset{display:block;margin:6px auto 0;background:none;border:0;color:#8e8e93;font-size:13px;font-family:inherit;padding:8px}
 .bottom{position:fixed;left:0;right:0;bottom:0;padding:26px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(242,242,247,0),#f2f2f7 40%)}
 .btn{display:block;width:100%;background:#34c759;color:#fff;border:0;border-radius:18px;height:56px;font-size:19px;font-weight:700;font-family:inherit}
@@ -76,7 +79,7 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.5px}
 .lp-row{background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:6px;font-size:14px}
 .lp-row b{display:block;margin-bottom:2px}
 .lp-row i{color:#8e8e93;font-style:normal}
-.panel textarea{width:100%;height:260px;border:1px solid #e5e5ea;border-radius:12px;padding:10px;font-size:14px;font-family:ui-monospace,Menlo,monospace;margin-bottom:10px}
+.panel textarea{width:100%;height:260px;border:1px solid #e5e5ea;border-radius:12px;padding:10px;font-size:16px;font-family:ui-monospace,Menlo,monospace;margin-bottom:10px}
 .btn2{display:block;width:100%;background:#0a66d6;color:#fff;border:0;border-radius:14px;height:48px;font-size:16px;font-weight:600;font-family:inherit;margin-bottom:8px}
 .btn3{display:block;width:100%;background:#e5e5ea;color:#000;border:0;border-radius:14px;height:46px;font-size:16px;font-family:inherit}
 .toast{font-size:14px;color:#248a3d;min-height:20px;margin-bottom:8px;text-align:center;font-weight:600}

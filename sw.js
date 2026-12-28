@@ -1,6 +1,6 @@
 /* Service Worker der Trainings-App: App-Dateien (inkl. Übungsbilder) offline verfügbar machen. Aufrufe an den Daten-Hub (hub.ruecker-cloud.de) laufen nie über den Cache.
    Seite: zuerst Netz (damit Updates ankommen), sonst Cache. Übrige App-Dateien: Cache, sonst Netz. */
-const CACHE = "training-hub-29beb8738f";
+const CACHE = "training-hub-5f2b5d3b86";
 const FILES = ["./", "index.html", "apple-touch-icon.png", "icon-512.png",
   "img/a1_1.jpg","img/a1_2.jpg","img/a2_1.jpg","img/a2_2.jpg","img/b1_1.jpg","img/b1_2.jpg","img/b2_1.jpg","img/b2_2.jpg","img/c1_1.jpg","img/c1_2.jpg","img/c2_1.jpg","img/c2_2.jpg",
   "img/d1_1.jpg","img/d1_2.jpg","img/d2_1.jpg","img/d2_2.jpg","img/fw_1.jpg","img/fw_2.jpg","img/hd_1.jpg","img/hd_2.jpg","img/hu_1.jpg","img/hu_2.jpg","img/ru_1.jpg","img/ru_2.jpg"];
