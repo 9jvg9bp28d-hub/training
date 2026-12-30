@@ -201,22 +201,8 @@ const CHECK='<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-8.5" stroke="#fff" 
 const PH='<svg viewBox="0 0 40 40" fill="none" stroke="#c7c7cc" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="20" x2="28" y2="20"/><rect x="7" y="13" width="5" height="14" rx="1.5"/><rect x="28" y="13" width="5" height="14" rx="1.5"/></svg>';
 
 /* ---------- Trainingsdaten (kommen aus dem Daten-Hub) ---------- */
-const KEY_LS="training-app-key", ENC_LS="training-app-enc"; // nur noch für die einmalige Übernahme der alten verschlüsselten Daten
 let decrypted=[]; // Einheiten aus dem Daten-Hub (lokaler Zwischenspeicher)
 let decMessungen=[]; // Körpermaße je Datum (auch von Nicht-Trainingstagen)
-const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-async function legacyDecrypt(enc,pw){
-  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
-  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(enc.salt),iterations:enc.iter,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
-  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(enc.iv)},key,b64(enc.ct));
-  const j=JSON.parse(new TextDecoder().decode(pt));return {sessions:j.sessions||[],messungen:j.messungen||[]};
-}
-async function legacyLoadEnc(){
-  try{const t=localStorage.getItem(ENC_LS);if(t)return JSON.parse(t)}catch(e){}
-  try{const r=await fetch("data.enc.json",{cache:"no-store"});if(r.ok)return await r.json()}catch(e){}
-  return null;
-}
-
 /* ---------- Zustand ---------- */
 let store; try{store=JSON.parse(localStorage.getItem(LS_KEY))||{}}catch(e){store={}}
 store.history=store.history||[]; // von diesem Gerät abgesendete Protokolle
@@ -619,23 +605,6 @@ async function pullHub(force){
   kvSet(HK.cache,JSON.stringify(c));
   return {changed:applyHubData(c),data:c};
 }
-/* Einmalige Übernahme der alten, mit dem Schlüssel verschlüsselten Daten (nur Tage, die der Hub noch nicht kennt) */
-async function legacyMigrate(c){
-  const pw=kvGet(KEY_LS);if(!pw)return null;
-  const enc=await legacyLoadEnc();if(!enc)return {msg:"Alte verschlüsselte Daten nicht gefunden."};
-  let data;try{data=await legacyDecrypt(enc,pw)}catch(e){return {msg:"Der gespeicherte alte Schlüssel passt nicht zu den alten Daten."}}
-  const have=new Set(c.sessions.map(s=>s.date)),haveM=new Set(c.measurements.map(m=>m.date));
-  const miss=data.sessions.filter(s=>s&&!have.has(s.date)),missM=data.messungen.filter(m=>m&&!haveM.has(m.date));
-  let imported=0,rej=[];
-  if(miss.length||missM.length){
-    const r=await hubReq("POST","/api/v1/training/import",{mode:"merge",sessions:miss,messungen:missM},newOpKey());
-    imported=(r.sessions_created||0)+(r.sessions_updated||0);rej=r.rejected||[];
-  }
-  if(rej.length)return {msg:rej.length+" alte Einträge hat der Hub abgelehnt – Schlüssel bleibt vorerst gespeichert.",imported:imported};
-  kvSet(KEY_LS,null);kvSet(ENC_LS,null);
-  return {imported:imported,done:true};
-}
-let migMsg="";
 async function runSync(manual){
   if(!getToken()){setHub("notoken");return {ok:false,reason:"notoken",msg:"Kein Token."}}
   if(hub.busy){hub.again=true;return {ok:false,reason:"busy",msg:"Läuft schon."}}
@@ -647,9 +616,6 @@ async function runSync(manual){
     const known=new Set(p.data.sessions.map(s=>s.date)),queued=new Set(outboxGet().map(o=>o.date));let add=0;
     store.history.forEach(e=>{if(e&&e.date&&!known.has(e.date)&&!queued.has(e.date)&&!isTestEntry(e)){hubEnqueue(e);add++}});
     if(add){await pushOutbox();p=await pullHub(true);changed=true}
-    const mig=await legacyMigrate(p.data);
-    if(mig&&mig.imported){p=await pullHub(true);changed=true;migMsg="Alte Daten übernommen: "+mig.imported+" Einheiten."}
-    if(mig&&mig.msg)migMsg=mig.msg;
     // Ältere lokale Kopien, die jetzt im Hub liegen, nicht mehr doppelt führen (heutige bleiben, damit sie nicht als Vorlage dienen)
     const q2=new Set(outboxGet().map(o=>o.date)),k2=new Set(p.data.sessions.map(s=>s.date)),n0=store.history.length;
     store.history=store.history.filter(e=>!(e.date<today&&k2.has(e.date)&&!q2.has(e.date)));
@@ -727,7 +693,7 @@ function renderHubBox(){
    '<div class="hmsg '+(hubMsgState.bad?"bad":"ok")+'" id="hubmsg">'+esc(hubMsgState.text)+'</div></div>'+
    '<div class="hcard"><h3>Synchronisierung</h3><div class="meta" id="hubstatus">'+esc(hubStatusText())+'</div>'+
    '<div class="hrow"><button class="hb p" data-h="sync">Jetzt synchronisieren</button></div>'+
-   '<div class="meta" style="margin:10px 0 0">Neue Protokolle werden zuerst lokal gespeichert und im Hintergrund an den Hub gesendet – auch nach einer Offline-Phase automatisch.'+(migMsg?" "+esc(migMsg):"")+'</div></div>';
+   '<div class="meta" style="margin:10px 0 0">Neue Protokolle werden zuerst lokal gespeichert und im Hintergrund an den Hub gesendet – auch nach einer Offline-Phase automatisch.</div></div>';
 }
 function openSettings(msg,bad){
   if(msg)hubMsgState={text:msg,bad:!!bad};
@@ -1025,13 +991,10 @@ function onDataChanged(){refreshSuggestions();render();if(activeView==="stats")r
 
 /* ---------- Start ---------- */
 (async function start(){
+  for(const k of ["training-app-key","training-app-enc"]){if(kvGet(k)!==null)kvSet(k,null)}
   store.draft=store.draft&&store.draft.date===today?store.draft:null;
   const cache=kvJSON(HK.cache);
   if(cache){applyHubData({sessions:cache.sessions||[],measurements:cache.measurements||[]})}
-  else{ // noch kein Hub-Stand: alte verschlüsselte Daten vorerst nur zur Anzeige lesen, bis die Übernahme in den Hub gelaufen ist
-    const pw=kvGet(KEY_LS);
-    if(pw){const enc=await legacyLoadEnc();if(enc){try{const d=await legacyDecrypt(enc,pw);decrypted=d.sessions;decMessungen=d.messungen}catch(e){}}}
-  }
   if(!store.draft){store.draft=newDraft();save()}else refreshSuggestions();
   render();
   hub.state=getToken()?"idle":"notoken";renderHubPill();
