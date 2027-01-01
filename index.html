@@ -222,9 +222,33 @@ function prevFor(x){
   const last=lastEntry();const h=allHistory().filter(e=>last&&e.date<=last.date&&e.ex[x.id]);
   return h.length?h[h.length-1]:null;
 }
+const setHasValues=s=>!!s&&(s.w!=null||s.r!=null);
+// Pro Übung die letzten vorhandenen Werte nehmen, auch wenn die Übung in der letzten Einheit fehlte
+// oder nur leere Sätze gespeichert wurden. Absichtlich leere Einzelwerte (z. B. Körpergewicht) bleiben.
 function setsFromLast(x,last){
-  const l=last&&last.ex[x.id];
-  let sets=(l&&l.sets.length?l.sets:[{w:null,r:null},{w:null,r:null}]).map(s=>({w:s.w,r:s.r,done:false,touched:false}));
+  let l=last&&last.ex?last.ex[x.id]:null;
+  let previous=null;
+  const earlier=()=>{
+    if(previous===null)previous=last?allHistory().filter(e=>e.date<=last.date&&e.ex&&e.ex[x.id]&&Array.isArray(e.ex[x.id].sets)).reverse():[];
+    return previous;
+  };
+  if(last&&(!l||!l.sets||!l.sets.length)){
+    const p=earlier().find(e=>e.ex[x.id].sets.some(setHasValues));
+    if(p)l=p.ex[x.id];
+  }
+  let sets=(l&&l.sets&&l.sets.length?l.sets:[{w:null,r:null},{w:null,r:null}]).map((s,i)=>{
+    if(!setHasValues(s)){
+      for(const e of earlier()){
+        const ps=e.ex[x.id].sets,src=setHasValues(ps[i])?ps[i]:null;
+        if(src)return {w:src.w,r:src.r,done:false,touched:false};
+      }
+      for(const e of earlier()){
+        const ps=e.ex[x.id].sets;
+        if(!ps[i]){const src=[...ps].reverse().find(setHasValues);if(src)return {w:src.w,r:src.r,done:false,touched:false}}
+      }
+    }
+    return {w:s.w,r:s.r,done:false,touched:false};
+  });
   if(x.weightOnly)sets=sets.slice(0,1);
   if(x.time&&sets.every(s=>s.r==null)){ // Dauer nicht notiert: letzte bekannte Dauer übernehmen
     const p=prevFor(x);if(p){const ps=p.ex[x.id].sets;sets=sets.map((s,i)=>({...s,r:(ps[i]||ps[ps.length-1]).r}))}
@@ -294,7 +318,11 @@ const D=()=>store.draft;
 
 /* ---------- Anzeige ---------- */
 function lastText(x){
-  const l=lastEntry();const e=l&&l.ex[x.id];if(!e)return "Letztes Mal: –";
+  const l=lastEntry();const e=l&&l.ex[x.id];
+  if(!e){
+    const p=l&&[...allHistory()].reverse().find(h=>h.date<l.date&&h.ex&&h.ex[x.id]&&(h.ex[x.id].sets||[]).some(setHasValues));
+    return p?"Letztes Mal ("+short(l.date)+"): – · Vorschlag von "+short(p.date):"Letztes Mal: –";
+  }
   let t;
   if(x.weightOnly)t=wtxt(e.sets[0].w);
   else{
@@ -306,6 +334,10 @@ function lastText(x){
     else if(x.noWeight)t=reps+(x.suffix||"");
     else if(!same)t=e.sets.map(s=>wtxt(s.w)+(s.r!=null?" × "+rtxt(s.r,u):"")).join(" / ");
     else t=wtxt(e.sets[0].w)+(reps?" · "+reps:"");
+  }
+  if(e.sets.length&&!e.sets.some(setHasValues)){
+    const p=[...allHistory()].reverse().find(h=>h.date<l.date&&h.ex&&h.ex[x.id]&&(h.ex[x.id].sets||[]).some(setHasValues));
+    if(p)return "Letztes Mal ("+short(l.date)+"): keine Werte · Vorschlag von "+short(p.date);
   }
   return "Letztes Mal ("+short(l.date)+"): "+t;
 }
@@ -466,6 +498,9 @@ async function copyNow(text){
 $("#copyBtn").addEventListener("click",async()=>{
   const {entry,skipped}=entryFromDraft();
   if(!Object.keys(entry.ex).length&&!entry.masse){alert("Noch keine Sätze eingetragen oder abgehakt.");return}
+  const empty=[];
+  Object.keys(entry.ex).forEach(id=>entry.ex[id].sets.forEach((s,i)=>{if(!setHasValues(s))empty.push((LABEL[id]||SHORT[id]||id)+" (Satz "+(i+1)+")")}));
+  if(empty.length&&!confirm(["Diese abgehakten Sätze haben weder Gewicht noch Wiederholungen:",...empty,"","Trotzdem speichern?"].join("\n")))return;
   const text=buildText(entry);
   $("#copyText").value=text;
   $("#warn").textContent=skipped?skipped+" Übung(en) ohne Eingabe oder Haken wurden weggelassen.":"";
